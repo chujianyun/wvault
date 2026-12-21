@@ -1,7 +1,7 @@
 # 悟鸣文件保险箱 v0.2.0 测试报告
 
 **测试时间**：2026-12-21  
-**版本**：`v0.2.0`  
+**版本**：`v0.2.1`  
 **GitHub 仓库**：https://github.com/chujianyun/wvault
 
 ---
@@ -28,9 +28,9 @@
   - `vault::tests::v02_onboarding_move_restore_original_and_recovery_flow` ... ok
 - **TypeScript / Vite**：`tsc --noEmit` 0 错误，`vite build` 113ms
 - **打包产物**：
-  - macOS App：`/Applications/悟鸣文件保险箱.app`（`11.70 MiB`，已启动运行 PID `44283`）
-  - macOS DMG：`src-tauri/target/release/bundle/dmg/悟鸣文件保险箱_0.2.0_aarch64.dmg`（`3.98 MiB`）
-  - Windows x64 NSIS：`src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/悟鸣文件保险箱_0.2.0_x64-setup.exe`（`2.35 MiB`）
+  - macOS App：`/Applications/悟鸣文件保险箱.app`（`11.70 MiB`，已启动运行 PID `49664`）
+  - macOS DMG：`src-tauri/target/release/bundle/dmg/悟鸣文件保险箱_0.2.1_aarch64.dmg`（`3.98 MiB`）
+  - Windows x64 NSIS：`src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/悟鸣文件保险箱_0.2.1_x64-setup.exe`（`2.35 MiB`）
 
 ---
 

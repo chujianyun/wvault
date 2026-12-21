@@ -212,7 +212,7 @@ appRoot.innerHTML = `
           </div>
           <div class="settings-body">
             <div class="intro-box">
-              首次启动请设置 <strong>3 组初始密码</strong>，并<strong>自由自定义</strong>一个恢复问题与答案。忘记密码时，答对即可重设密码，文件 100% 保留。
+              首次启动请设置 <strong>3 组初始密码</strong>，并<strong>自定义</strong>一个恢复问题与答案。忘记密码时，答对即可重设密码，文件 100% 保留。
             </div>
             <div class="s-group">
               <div class="s-label"><span>1. 初始机械密码（00–99）</span></div>
@@ -235,7 +235,7 @@ appRoot.innerHTML = `
               <div class="s-label"><span>3. 自定义恢复答案（Argon2id 加密，不存明文）</span></div>
               <input class="s-input" id="initAnswer" type="text" placeholder="自由输入你的答案（忽略首尾空格与大小写）" />
             </div>
-            <button class="s-btn primary" id="finishInitBtn" style="padding:10px;">完成初始化并启用保险箱</button>
+            <button class="s-btn primary" id="finishInitBtn">完成初始化并启用保险箱</button>
           </div>
         </div>
 
@@ -255,9 +255,9 @@ appRoot.innerHTML = `
               <div class="s-group">
                 <div class="s-label"><span>请输入答案</span></div>
                 <input class="s-input" id="verifyAnswerInp" type="text" placeholder="输入自定义答案..." />
-                <div id="recoveryErrorText" style="display:none;font-size:10.5px;color:#ff7b72;">✕ 答案不正确，请重试</div>
+                <div id="recoveryErrorText" style="display:none;font-size:12.5px;color:#ff7b72;">✕ 答案不正确，请重试</div>
               </div>
-              <button class="s-btn primary" id="verifyAnswerBtn" style="padding:9px;">验证答案并重设密码</button>
+              <button class="s-btn primary" id="verifyAnswerBtn">验证答案并重设密码</button>
             </div>
             <div id="recoveryStep2" style="display:none;flex-direction:column;gap:10px;">
               <div class="intro-box" style="border-color:rgba(61,255,143,0.45);background:rgba(61,255,143,0.08);">
@@ -269,7 +269,7 @@ appRoot.innerHTML = `
                 <input class="s-input" id="resetC2" type="number" min="0" max="99" value="88" />
               </div>
               <input class="s-input" id="resetPassphrase" type="password" placeholder="可选附加口令（留空表示不设置）" />
-              <button class="s-btn primary" id="saveResetBtn" style="padding:9px;">保存新密码并开启金库</button>
+              <button class="s-btn primary" id="saveResetBtn">保存新密码并开启金库</button>
             </div>
           </div>
         </div>
@@ -332,8 +332,8 @@ appRoot.innerHTML = `
                   <div><strong>启用机械音效</strong><small>可隐蔽点击顶部发声孔或系统托盘开关</small></div>
                   <button class="s-switch on" id="soundSwitch" role="switch" aria-checked="true"></button>
                 </div>
-                <div class="s-row" style="flex-direction:column;align-items:stretch;gap:3px;">
-                  <div style="display:flex;justify-content:space-between;font-size:10px;"><span>反馈音量</span><span id="volumeVal">88%</span></div>
+                <div class="s-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+                  <div style="display:flex;justify-content:space-between;font-size:12px;"><span>反馈音量</span><span id="volumeVal">88%</span></div>
                   <input type="range" class="s-slider" id="volumeSlider" min="0" max="100" value="88" />
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
@@ -523,9 +523,9 @@ function setOledMsg(msg: string, tone: "normal" | "amber" | "error" = "normal") 
 
 function buildRivets() {
   const pts = [
-    [13, 13], [134, 13], [258, 13], [378, 13],
-    [13, 180], [378, 180], [13, 358], [378, 358],
-    [13, 522], [134, 522], [258, 522], [378, 522],
+    [13, 13], [150, 13], [282, 13], [418, 13],
+    [13, 198], [418, 198], [13, 392], [418, 392],
+    [13, 574], [150, 574], [282, 574], [418, 574],
   ];
   el.rivetFrame.innerHTML = pts
     .map(([x, y]) => `<span class="rivet" style="left:${x - 4.5}px;top:${y - 4.5}px;"></span>`)

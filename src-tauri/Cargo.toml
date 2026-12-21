@@ -1,6 +1,6 @@
 [package]
 name = "wvault"
-version = "0.2.0"
+version = "0.2.1"
 description = "悟鸣文件保险箱 - 跨平台机械密码保险柜（本地 AES-256-GCM 离线文件加密）"
 authors = ["Wuming"]
 edition = "2021"

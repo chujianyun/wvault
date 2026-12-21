@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "悟鸣文件保险箱",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "identifier": "com.wuming.wvault",
   "build": {
     "beforeDevCommand": "pnpm dev",
@@ -15,8 +15,8 @@
       {
         "label": "main",
         "title": "悟鸣文件保险箱",
-        "width": 484,
-        "height": 584,
+        "width": 526,
+        "height": 636,
         "resizable": false,
         "fullscreen": false,
         "decorations": false,
