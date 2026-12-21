@@ -8,7 +8,10 @@ use tauri::{
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     AppHandle, Emitter, Manager, State, WindowEvent,
 };
-use vault::{DepositResultDto, SettingsPatch, UnlockResultDto, VaultManager, VaultStatusDto};
+use vault::{
+    DepositResultDto, ExtractResultDto, SettingsPatch, UnlockResultDto, VaultManager,
+    VaultStatusDto,
+};
 
 fn map_err<E: std::fmt::Display>(e: E) -> String {
     e.to_string()
@@ -17,6 +20,57 @@ fn map_err<E: std::fmt::Display>(e: E) -> String {
 #[tauri::command]
 fn get_status(mgr: State<'_, VaultManager>) -> Result<VaultStatusDto, String> {
     mgr.status().map_err(map_err)
+}
+
+#[tauri::command]
+fn complete_initial_setup(
+    mgr: State<'_, VaultManager>,
+    combo: [u8; 3],
+    passphrase: Option<String>,
+    recovery_question: String,
+    recovery_answer: String,
+) -> Result<VaultStatusDto, String> {
+    mgr.complete_initial_setup(
+        combo,
+        passphrase.as_deref().unwrap_or(""),
+        &recovery_question,
+        &recovery_answer,
+    )
+    .map_err(map_err)
+}
+
+#[tauri::command]
+fn verify_recovery_answer(
+    mgr: State<'_, VaultManager>,
+    recovery_answer: String,
+) -> Result<bool, String> {
+    mgr.verify_recovery_answer(&recovery_answer)
+        .map_err(map_err)
+}
+
+#[tauri::command]
+fn recover_and_reset_combo(
+    mgr: State<'_, VaultManager>,
+    recovery_answer: String,
+    new_combo: [u8; 3],
+    new_passphrase: Option<String>,
+) -> Result<UnlockResultDto, String> {
+    mgr.recover_and_reset_combo(
+        &recovery_answer,
+        new_combo,
+        new_passphrase.as_deref().unwrap_or(""),
+    )
+    .map_err(map_err)
+}
+
+#[tauri::command]
+fn update_recovery_qa(
+    mgr: State<'_, VaultManager>,
+    recovery_question: String,
+    recovery_answer: Option<String>,
+) -> Result<VaultStatusDto, String> {
+    mgr.update_recovery_qa(&recovery_question, recovery_answer.as_deref())
+        .map_err(map_err)
 }
 
 #[tauri::command]
@@ -46,9 +100,9 @@ fn deposit_paths(
 fn extract_file(
     mgr: State<'_, VaultManager>,
     id: String,
-    dest_dir: String,
-) -> Result<String, String> {
-    mgr.extract_file(&id, &dest_dir).map_err(map_err)
+    dest_dir: Option<String>,
+) -> Result<ExtractResultDto, String> {
+    mgr.extract_file(&id, dest_dir).map_err(map_err)
 }
 
 #[tauri::command]
@@ -132,10 +186,10 @@ fn show_main_window(app: &AppHandle) {
 }
 
 fn setup_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
-    let show_item = MenuItem::with_id(app, "show", "显示 / 隐藏保险柜", true, None::<&str>)?;
+    let show_item = MenuItem::with_id(app, "show", "显示 / 隐藏保险箱", true, None::<&str>)?;
     let mute_item = MenuItem::with_id(app, "toggle_sound", "静音 / 开启机械音效", true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
-    let quit_item = MenuItem::with_id(app, "quit", "退出 WVault", true, None::<&str>)?;
+    let quit_item = MenuItem::with_id(app, "quit", "退出悟鸣文件保险箱", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&show_item, &mute_item, &sep, &quit_item])?;
 
     let tray_bytes = include_bytes!("../icons/tray.png");
@@ -148,7 +202,7 @@ fn setup_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let builder = builder.icon(icon);
 
     builder
-        .tooltip("WVault · V-05 机械密码保险柜")
+        .tooltip("悟鸣文件保险箱 · V-05")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
@@ -191,7 +245,7 @@ pub fn run() {
         .unwrap_or_else(|| std::path::PathBuf::from("."))
         .join("WVault");
 
-    let manager = VaultManager::open(data_root).expect("无法初始化本地保险柜目录");
+    let manager = VaultManager::open(data_root).expect("无法初始化本地保险箱目录");
     let initial_aot = manager
         .status()
         .map(|s| s.settings.always_on_top)
@@ -216,6 +270,10 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_status,
+            complete_initial_setup,
+            verify_recovery_answer,
+            recover_and_reset_combo,
+            update_recovery_qa,
             unlock_vault,
             lock_vault,
             deposit_paths,
@@ -229,5 +287,5 @@ pub fn run() {
             minimize_window,
         ])
         .run(tauri::generate_context!())
-        .expect("运行 WVault 时发生错误");
+        .expect("运行悟鸣文件保险箱时发生错误");
 }

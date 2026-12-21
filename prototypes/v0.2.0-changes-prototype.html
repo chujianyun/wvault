@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-style="bank" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8" />
+<meta name="google" content="notranslate" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>悟鸣文件保险箱 v0.2.0 · 改动原型（5款造型 + 自定义密保）</title>
+<style>
+  :root {
+    --ease-mech: cubic-bezier(0.22, 1, 0.36, 1);
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --accent: #ff7a1a;
+    --green: #3dff8f;
+    --amber: #ffbe42;
+    --red: #ff5d5d;
+  }
+
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    font-family: var(--sans); background: #0c1016; color: #eef2f7;
+  }
+
+  .app { display: flex; width: 100vw; height: 100vh; overflow: hidden; }
+
+  /* =========================================================
+     LEFT / CENTER STAGE
+     ========================================================= */
+  .stage {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative;
+    background:
+      radial-gradient(circle at 26% 24%, rgba(62, 114, 184, 0.2), transparent 46%),
+      radial-gradient(circle at 78% 76%, rgba(255, 122, 26, 0.13), transparent 42%),
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px),
+      #0c1016;
+    background-size: auto, auto, 38px 38px, 38px 38px, auto;
+  }
+
+  .scene-bar {
+    height: 50px; padding: 0 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    background: rgba(14, 18, 24, 0.86);
+    backdrop-filter: blur(14px);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-shrink: 0; z-index: 20;
+  }
+  .brand-line { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff7a1a; box-shadow: 0 0 10px rgba(255,122,26,0.7); }
+  .brand-name { font-size: 13px; font-weight: 700; color: #fff; }
+  .brand-ver {
+    font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px;
+    background: rgba(255,122,26,0.16); color: #ff9c54; border: 1px solid rgba(255,122,26,0.35);
+  }
+  .scene-tabs { display: flex; align-items: center; gap: 5px; overflow-x: auto; }
+  .scene-tab {
+    border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04);
+    color: #b7c0ce; font-size: 11px; padding: 5px 9px; border-radius: 8px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .scene-tab:hover { background: rgba(255,255,255,0.09); color: #fff; }
+  .scene-tab.active {
+    background: rgba(255,122,26,0.18); border-color: rgba(255,122,26,0.65); color: #fff; font-weight: 600;
+  }
+
+  /* Quick Style Strip right below scene bar */
+  .style-bar {
+    height: 44px; padding: 0 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    background: rgba(11, 14, 20, 0.72);
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    flex-shrink: 0; z-index: 18;
+  }
+  .style-bar-label {
+    font-size: 11px; color: #9aa5b5; margin-right: 4px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .style-pill {
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04);
+    color: #ccd4e0; font-size: 11px; padding: 4px 10px; border-radius: 999px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .style-pill:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .style-pill.active {
+    background: rgba(61,255,143,0.16); border-color: rgba(61,255,143,0.58); color: #96ffc2; font-weight: 650;
+  }
+
+  .badge {
+    font-family: var(--mono); font-size: 8.5px; font-weight: 800; padding: 1.5px 4.5px;
+    border-radius: 4px; letter-spacing: 0.04em; display: inline-flex; align-items: center;
+    line-height: 1.2; flex-shrink: 0;
+  }
+  .badge.new { background: rgba(61,255,143,0.18); color: #7cffb2; border: 1px solid rgba(61,255,143,0.42); }
+  .badge.chg { background: rgba(255,190,66,0.18); color: #ffd070; border: 1px solid rgba(255,190,66,0.45); }
+
+  .desktop {
+    flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+    padding: 18px 24px 48px; overflow: hidden;
+  }
+
+  /* Draggable simulated desktop files */
+  .desk-files {
+    position: absolute; left: 22px; top: 20px; width: 194px;
+    display: flex; flex-direction: column; gap: 9px; z-index: 10;
+  }
+  .desk-files-title {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; color: #7f8999;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .d-file {
+    background: rgba(20, 25, 33, 0.8); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 9px;
+    cursor: grab; transition: all 0.16s ease; backdrop-filter: blur(8px);
+  }
+  .d-file:hover { border-color: rgba(255,122,26,0.55); transform: translateX(3px); }
+  .d-file:active { cursor: grabbing; transform: scale(0.97); }
+  .d-ico {
+    width: 28px; height: 32px; border-radius: 6px; display: flex; align-items: center;
+    justify-content: center; font-family: var(--mono); font-size: 8px; font-weight: 800; color: #fff; flex-shrink: 0;
+  }
+  .d-meta { flex: 1; min-width: 0; }
+  .d-name { font-size: 11px; font-weight: 600; color: #f1f4f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-path { font-family: var(--mono); font-size: 9px; color: #8f9bb0; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-empty {
+    border: 1px dashed rgba(255,255,255,0.16); border-radius: 10px; padding: 13px 10px;
+    text-align: center; font-size: 10.5px; color: #8490a3; line-height: 1.5;
+  }
+
+  /* Style info floating tag on right side of stage */
+  .style-callout {
+    position: absolute; right: 20px; top: 20px; width: 176px;
+    background: rgba(16, 20, 27, 0.78); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 11px; padding: 10px 11px; backdrop-filter: blur(8px); z-index: 10;
+  }
+  .style-callout-title { font-size: 11.5px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
+  .style-callout-desc { font-size: 10px; line-height: 1.48; color: #9aa5b5; margin: 0; }
+
+  .stage-footer-pill {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    background: rgba(14,18,24,0.88); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px; padding: 5px 14px; font-size: 11px; color: #cfd7e3; white-space: nowrap;
+    z-index: 15;
+  }
+
+  /* =========================================================
+     5 STRUCTURALLY DISTINCT SAFE HARDWARE STYLES
+     ========================================================= */
+  .vault-wrap { position: relative; width: 396px; height: 540px; z-index: 12; }
+  .vault-shadow {
+    position: absolute; inset: 22px -12px -18px -12px;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.68) 0%, transparent 72%);
+    filter: blur(18px); pointer-events: none;
+  }
+
+  .chassis {
+    position: relative; width: 100%; height: 100%;
+    padding: 13px 15px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+    overflow: hidden;
+    transition: all 0.28s var(--ease-mech);
+  }
+  .chassis.drag-hover { transform: scale(1.012); filter: brightness(1.07); }
+  .chassis.shake { animation: shake 0.4s both; }
+  @keyframes shake {
+    15%, 85% { transform: translateX(-5px); }
+    30%, 70% { transform: translateX(6px); }
+    50% { transform: translateX(-6px); }
+  }
+
+  /* Base hardware ornament containers (shown/hidden per style!) */
+  .hw-deco { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .chassis > *:not(.hw-deco):not(.bank-plaque):not(.sheet):not(.toast) { position: relative; z-index: 3; }
+
+  /* --- STYLE 1: INDUSTRIAL (工业极简款) --- */
+  html[data-style="industrial"] .chassis {
+    border-radius: 26px;
+    background: linear-gradient(168deg, #373b42 0%, #23262c 48%, #15171b 100%);
+    border: 1.5px solid #505660;
+    box-shadow: 0 2px 0 rgba(255,255,255,0.16) inset, 0 28px 56px rgba(0,0,0,0.58), 0 0 0 1.5px #0a0b0e;
+  }
+  html[data-style="industrial"] .oled { background: #080b0a; color: #7cffb2; border: 1px solid rgba(124,255,178,0.2); }
+  html[data-style="industrial"] .door-view { background: linear-gradient(155deg, #32363d, #23262c 52%, #191b20); border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); }
+  html[data-style="industrial"] .night-drop { background: #0c0e11; border: 1px solid rgba(255,255,255,0.1); color: #eef2f7; }
+  html[data-style="industrial"] .app-tag { color: #d5dce6; }
+
+  /* --- STYLE 2: BANK (银行重型金库款) --- */
+  html[data-style="bank"] .chassis {
+    border-radius: 14px;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 4px),
+      linear-gradient(165deg, #3e4652 0%, #262c35 45%, #171b22 100%);
+    border: 4px solid #5e6878;
+    box-shadow:
+      0 0 0 2px #101318,
+      inset 0 0 0 2px rgba(255,255,255,0.14),
+      inset 0 0 22px rgba(0,0,0,0.6),
+      0 30px 60px rgba(0,0,0,0.68);
+  }
+  html[data-style="bank"] .oled {
+    background: linear-gradient(180deg, #1b1710, #110e0a);
+    border: 2px solid #9d7e42;
+    color: #f6cf78;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.9), 0 0 0 1px rgba(246,207,120,0.2);
+  }
+  html[data-style="bank"] .door-view {
+    background: radial-gradient(circle at 38% 35%, #46505e, #242a33 65%, #161a21);
+    border-radius: 10px;
+    border: 3px solid #6b7687;
+    box-shadow: inset 0 0 0 2px #161a20, inset 0 8px 20px rgba(255,255,255,0.06);
+  }
+  html[data-style="bank"] .night-drop {
+    background: #14181f; border: 2px solid #8a703e; border-radius: 6px; color: #f4dfad;
+  }
+  html[data-style="bank"] .app-tag { color: #f3d796; letter-spacing: 0.04em; }
+
+  /* --- STYLE 3: BRAUN (博朗复古桌面款) --- */
+  html[data-style="braun"] .chassis {
+    border-radius: 34px;
+    background: linear-gradient(175deg, #f7f4ee 0%, #e7e1d5 56%, #d4ccc0 100%);
+    border: 2px solid #fffdf9;
+    box-shadow:
+      0 0 0 1.5px #989082,
+      inset 0 -6px 14px rgba(100,90,74,0.22),
+      0 26px 52px rgba(0,0,0,0.48);
+  }
+  html[data-style="braun"] .oled {
+    background: #1c1d1a;
+    border: 3px solid #c9c1b2;
+    border-radius: 18px;
+    color: #b7ff7f;
+  }
+  html[data-style="braun"] .door-view {
+    background: linear-gradient(180deg, #f1ece2, #dbd3c5);
+    border-radius: 26px;
+    border: 1.5px solid #c2b9a9;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 8px 18px rgba(0,0,0,0.12);
+  }
+  html[data-style="braun"] .night-drop {
+    background: linear-gradient(180deg, #dcd5c8, #c8c0b1);
+    border: 1.5px solid #aba292; border-radius: 999px; color: #26221c;
+  }
+  html[data-style="braun"] .night-drop-label { color: #26221c; }
+  html[data-style="braun"] .night-drop-tag { background: #e04a1e; color: #fff; border-color: #c23b12; }
+  html[data-style="braun"] .app-tag { color: #2a2620; }
+  html[data-style="braun"] .w-btn { color: #4c463d; }
+  html[data-style="braun"] .w-btn:hover { background: rgba(0,0,0,0.08); color: #111; }
+  html[data-style="braun"] .vents span { background: #8f8779; }
+  html[data-style="braun"] .door-footer { color: #5c554b; }
+  html[data-style="braun"] .forgot-link { color: #c43f14; }
+  html[data-style="braun"] .chassis .badge.new { background: #145e35; color: #b8ffd6; border-color: #0e4a29; }
+  html[data-style="braun"] .chassis .badge.chg { background: #8a4d06; color: #ffe7b0; border-color: #6b3b03; }
+  html[data-style="braun"] .pill-btn { background: #302d28; color: #f6f2ea; border-color: #302d28; }
+  html[data-style="braun"] .pill-btn.orange { background: #e04a1e; border-color: #e04a1e; color: #fff; }
+
+  /* --- STYLE 4: ANTIQUE (古董黄铜宝箱款) --- */
+  html[data-style="antique"] .chassis {
+    border-radius: 10px;
+    background:
+      radial-gradient(circle at 50% 25%, rgba(235, 190, 96, 0.12), transparent 52%),
+      linear-gradient(160deg, #5e4427 0%, #3d2c19 52%, #241a0f 100%);
+    border: 4px solid #b88b3d;
+    box-shadow:
+      0 0 0 2px #1a1208,
+      inset 0 0 0 2px #e6be6c,
+      inset 0 0 0 5px #3b2a17,
+      0 30px 60px rgba(0,0,0,0.72);
+  }
+  html[data-style="antique"] .oled {
+    background: linear-gradient(180deg, #1b1106, #110a03);
+    border: 2px solid #c99a44;
+    border-radius: 8px;
+    color: #ffc561;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.92), 0 0 14px rgba(255,174,48,0.12);
+  }
+  html[data-style="antique"] .door-view {
+    background: radial-gradient(circle at 50% 42%, #594126, #312314 68%, #1e150c);
+    border-radius: 8px;
+    border: 2px solid #c99b44;
+    box-shadow: inset 0 0 0 4px rgba(220,175,85,0.12);
+  }
+  html[data-style="antique"] .night-drop {
+    background: #1a1208; border: 1.5px solid #c59642; border-radius: 6px;
+  }
+  html[data-style="antique"] .night-drop-label { color: #f6dfad; }
+  html[data-style="antique"] .app-tag { color: #f6d58f; font-family: Georgia, "Songti SC", serif; font-size: 11.5px; }
+
+  /* --- STYLE 5: CYBER (赛博装甲舱门款) --- */
+  html[data-style="cyber"] .chassis {
+    border-radius: 6px;
+    clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 22px), calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px), 0 22px);
+    background:
+      linear-gradient(135deg, rgba(0,255,196,0.06) 0%, transparent 40%),
+      linear-gradient(170deg, #1b222c 0%, #0f141b 55%, #090c11 100%);
+    border: 2px solid #28e0b9;
+    box-shadow: inset 0 0 32px rgba(40,224,185,0.14), 0 30px 60px rgba(0,0,0,0.75);
+  }
+  html[data-style="cyber"] .oled {
+    background: repeating-linear-gradient(0deg, rgba(40,224,185,0.06) 0 1px, #050a0d 1px 3px);
+    border: 1.5px solid #28e0b9;
+    border-radius: 4px;
+    color: #3efce0;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  }
+  html[data-style="cyber"] .door-view {
+    background: linear-gradient(155deg, #1d2530, #10161e 60%, #0a0e14);
+    border-radius: 4px;
+    border: 1.5px solid rgba(40,224,185,0.5);
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  }
+  html[data-style="cyber"] .night-drop {
+    background: #070b10; border: 1.5px solid #28e0b9; border-radius: 4px;
+  }
+  html[data-style="cyber"] .night-drop-tag { background: rgba(40,224,185,0.16); color: #52ffe6; border-color: rgba(40,224,185,0.45); }
+  html[data-style="cyber"] .app-tag { color: #4af7da; font-family: var(--mono); }
+
+  /* Decorative Hardware Per-Style Elements */
+  .rivet-frame, .brass-corners, .hazard-stripe, .braun-stripe, .bank-plaque { display: none; }
+  html[data-style="bank"] .rivet-frame { display: block; }
+  html[data-style="bank"] .bank-plaque { display: flex; }
+  html[data-style="antique"] .brass-corners { display: block; }
+  html[data-style="cyber"] .hazard-stripe { display: block; }
+  html[data-style="braun"] .braun-stripe { display: flex; }
+
+  .rivet {
+    position: absolute; width: 9px; height: 9px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 32%, #d9e1eb, #6a7585 62%, #2b313a);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.8);
+  }
+  .brass-corner {
+    position: absolute; width: 28px; height: 28px;
+    border: 4px solid #e6be6c;
+    box-shadow: inset 0 0 3px rgba(0,0,0,0.6), 0 0 4px rgba(0,0,0,0.6);
+  }
+  .brass-corner.tl { top: 6px; left: 6px; border-right: none; border-bottom: none; border-top-left-radius: 4px; }
+  .brass-corner.tr { top: 6px; right: 6px; border-left: none; border-bottom: none; border-top-right-radius: 4px; }
+  .brass-corner.bl { bottom: 6px; left: 6px; border-right: none; border-top: none; border-bottom-left-radius: 4px; }
+  .brass-corner.br { bottom: 6px; right: 6px; border-left: none; border-top: none; border-bottom-right-radius: 4px; }
+
+  .hazard-stripe {
+    position: absolute; top: 0; left: 26px; right: 26px; height: 5px;
+    background: repeating-linear-gradient(-45deg, #facc15 0 8px, #111317 8px 16px);
+    opacity: 0.9;
+  }
+  .braun-stripe {
+    position: absolute; top: 0; left: 52px; gap: 3px; height: 4px;
+  }
+  .braun-stripe i { display: block; width: 14px; height: 4px; border-radius: 0 0 2px 2px; }
+
+  .bank-plaque {
+    position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(180deg, #e7c270, #9e772d);
+    color: #241907; font-family: var(--mono); font-size: 8px; font-weight: 800;
+    letter-spacing: 0.14em; padding: 1.5px 10px; border-radius: 3px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.5);
+    align-items: center; gap: 6px; white-space: nowrap;
+    z-index: 10;
+  }
+
+  /* Inner Layout */
+  .topbar { height: 24px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
+  .vents { display: flex; gap: 3.5px; }
+  .vents span { width: 2.8px; height: 9px; border-radius: 99px; background: #0d0f12; box-shadow: 0 1px 0 rgba(255,255,255,0.12); }
+  .app-tag { font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+  .win-btns { display: flex; align-items: center; gap: 3px; }
+  .w-btn {
+    width: 22px; height: 22px; border-radius: 6px; border: none; background: transparent;
+    color: #96a0b0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .w-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+  .night-drop {
+    height: 36px; border-radius: 10px; padding: 0 11px;
+    display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+  }
+  .night-drop-label { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 650; }
+  .night-drop-tag {
+    font-family: var(--mono); font-size: 9px; padding: 2px 6px; border-radius: 4px;
+    background: rgba(255,190,66,0.18); color: #ffd070; border: 1px solid rgba(255,190,66,0.4);
+  }
+
+  .oled { border-radius: 12px; padding: 9px 12px; font-family: var(--mono); }
+  .oled-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .oled-left { display: flex; align-items: center; gap: 7px; }
+  .led { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 9px var(--amber); }
+  .led.open { background: var(--green); box-shadow: 0 0 9px var(--green); }
+  .led.err { background: var(--red); box-shadow: 0 0 10px var(--red); }
+  .oled-model { font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; }
+  .oled-pill { font-size: 8.5px; padding: 1px 5px; border-radius: 3px; border: 1px solid currentColor; opacity: 0.9; }
+  .oled-count { font-size: 11px; }
+  .oled-msg { font-size: 10.5px; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .oled-msg.err { color: var(--red); }
+  .tumblers { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 5px; align-items: center; }
+  .t-slot {
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 5px; padding: 2.5px 7px;
+    display: flex; justify-content: space-between; font-size: 11.5px; opacity: 0.55;
+  }
+  .t-slot.active { opacity: 1; border-color: #ffbe42; color: #ffbe42; }
+  .t-slot.done { opacity: 1; border-color: currentColor; }
+
+  .bay { flex: 1; position: relative; border-radius: 16px; overflow: hidden; }
+  .door-view, .chamber-view { position: absolute; inset: 0; padding: 12px 14px 16px; display: flex; flex-direction: column; }
+  .door-view { align-items: center; justify-content: center; gap: 10px; }
+
+  .door-mid { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; }
+  .dial-wrap { width: 184px; height: 184px; position: relative; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .dial-ring-svg { width: 100%; height: 100%; display: block; }
+  .dial-center-readout {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    text-align: center; font-family: var(--mono); color: #fff; pointer-events: none;
+  }
+  .dial-center-readout strong { font-size: 22px; display: block; line-height: 1; }
+  .dial-center-readout span { font-size: 8px; opacity: 0.72; display: block; margin-top: 3px; }
+
+  /* Handle slot: swapped structurally via JS/CSS per style! */
+  .handle-slot { width: 92px; height: 132px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .handle-slot svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* Side Deadbolts count/appearance */
+  .bolts-strip { position: absolute; right: -2px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 40px; pointer-events: none; }
+  .bolt-nub {
+    width: 16px; height: 16px; border-radius: 3px 5px 5px 3px;
+    background: linear-gradient(180deg, #5a626e, #f2f6fa 35%, #8f98a6 72%, #3a404a);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.6);
+  }
+  html[data-style="antique"] .bolt-nub { background: linear-gradient(180deg, #6e4f1e, #ffe094 35%, #b58435 72%, #4a3310); }
+  html[data-style="braun"] .bolt-nub { background: linear-gradient(180deg, #b8330f, #ff6c42 40%, #d43d14); border-radius: 99px; width: 12px; }
+  html[data-style="cyber"] .bolt-nub { background: #1e293b; border: 1px solid #28e0b9; width: 14px; height: 22px; border-radius: 2px; }
+
+  .door-actions { width: 100%; display: flex; gap: 7px; justify-content: center; }
+  .pill-btn {
+    border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.09);
+    color: #f1f5f9; font-size: 10.5px; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-weight: 600;
+  }
+  .pill-btn.orange { background: #ff7a1a; border-color: #ff9c54; color: #fff; }
+  .door-footer { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: 9.5px; color: #9aa4b3; padding: 0 4px; }
+  .forgot-link {
+    background: transparent; border: none; color: #ffab66; font-size: 10.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px;
+  }
+  .forgot-link.pulse { background: rgba(255,93,93,0.2); color: #ff9c94; box-shadow: 0 0 0 1px rgba(255,93,93,0.55); }
+
+  /* Open Chamber View */
+  .chamber-view {
+    background: linear-gradient(90deg, rgba(255,194,120,0.14) 0%, transparent 12%, transparent 88%, rgba(255,194,120,0.14) 100%), linear-gradient(180deg, #1d1917 0%, #121215 100%);
+    gap: 8px; display: none; border-radius: 14px;
+  }
+  .chamber-view.active { display: flex; }
+  .chamber-head { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #e8dcc8; }
+  .chamber-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+  .v-item { background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.09); border-radius: 9px; padding: 8px 9px; display: flex; align-items: center; gap: 8px; }
+  .v-meta { flex: 1; min-width: 0; }
+  .v-name { font-size: 11px; font-weight: 600; color: #f6f0e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-origin { font-family: var(--mono); font-size: 9px; color: #7cffb2; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-btn { border: 1px solid rgba(61,255,143,0.42); background: rgba(61,255,143,0.14); color: #96ffc2; font-size: 10px; font-weight: 650; padding: 5px 8px; border-radius: 6px; cursor: pointer; flex-shrink: 0; }
+
+  /* =========================================================
+     IN-CHASSIS SHEETS (ONBOARDING / RECOVERY / SETTINGS)
+     ========================================================= */
+  .sheet {
+    position: absolute; inset: 10px; border-radius: 18px;
+    background: #141820; border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 22px 54px rgba(0,0,0,0.72);
+    display: none; flex-direction: column; overflow: hidden; z-index: 30;
+    color: #eef2f7;
+  }
+  .sheet.open { display: flex; }
+  .sheet-head {
+    padding: 12px 15px 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .sheet-head h3 { margin: 0; font-size: 13px; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .sheet-close {
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);
+    color: #dce2ea; border-radius: 7px; padding: 4px 9px; font-size: 11px; cursor: pointer;
+  }
+  .sheet-body { flex: 1; overflow-y: auto; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .sheet-body::-webkit-scrollbar { width: 4px; }
+  .sheet-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 99px; }
+
+  .intro-box {
+    background: linear-gradient(135deg, rgba(255,122,26,0.14), rgba(255,122,26,0.04));
+    border: 1px solid rgba(255,122,26,0.3); border-radius: 9px;
+    padding: 8px 10px; font-size: 10.5px; line-height: 1.48; color: #f0dfd0;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 10.5px; color: #b4becc; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .combo-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .inp {
+    width: 100%; background: #0c0f14; border: 1px solid rgba(255,255,255,0.15);
+    color: #fff; border-radius: 8px; padding: 7.5px 9px; font-size: 11.5px; outline: none;
+  }
+  .combo-inputs .inp { text-align: center; font-family: var(--mono); font-size: 15px; font-weight: 800; }
+  .inp:focus { border-color: #ff7a1a; }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .chip-hint { font-size: 9.5px; color: #8792a3; }
+  .q-chip {
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.045);
+    color: #cbd4e2; font-size: 9.5px; padding: 2.5px 7px; border-radius: 99px; cursor: pointer;
+  }
+  .q-chip:hover { border-color: rgba(255,122,26,0.5); color: #fff; }
+
+  .cta-btn {
+    width: 100%; border: none; border-radius: 9px;
+    background: linear-gradient(180deg, #ff8b33, #dc5c08); color: #fff;
+    font-size: 11.5px; font-weight: 700; padding: 9px; cursor: pointer;
+    box-shadow: 0 5px 14px rgba(220,92,8,0.34);
+  }
+  .cta-btn:hover { filter: brightness(1.06); }
+
+  .s-card {
+    background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .s-card.highlight-new { border-color: rgba(61,255,143,0.44); background: rgba(61,255,143,0.04); }
+  .s-card.highlight-chg { border-color: rgba(255,190,66,0.45); background: rgba(255,190,66,0.04); }
+  .s-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; }
+
+  /* 5 Structural Style Selector Cards in Settings */
+  .style-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .style-card {
+    border: 1.5px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.28);
+    border-radius: 8px; padding: 6px 2px 5px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; color: #cfd6e2; font-size: 9.5px;
+    transition: all 0.15s ease;
+  }
+  .style-card:hover { border-color: rgba(255,255,255,0.3); }
+  .style-card.active { border-color: #3dff8f; background: rgba(61,255,143,0.12); color: #fff; font-weight: 700; }
+  .style-card svg { width: 32px; height: 34px; display: block; }
+
+  .radio-stack { display: flex; flex-direction: column; gap: 5px; }
+  .radio-opt {
+    display: flex; align-items: flex-start; gap: 7px; font-size: 10.5px; color: #e6ebf2;
+    cursor: pointer; padding: 5px 8px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.22);
+  }
+  .radio-opt input { margin-top: 2px; accent-color: #ff7a1a; }
+
+  .toast {
+    position: absolute; left: 50%; bottom: 12px; transform: translate(-50%, 8px);
+    background: rgba(12,16,22,0.95); border: 1px solid rgba(61,255,143,0.38);
+    color: #eef5f0; font-size: 11px; padding: 6px 12px; border-radius: 8px;
+    opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 50; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* =========================================================
+     RIGHT CHECKLIST PANEL
+     ========================================================= */
+  .spec-panel {
+    width: 360px; flex-shrink: 0; background: #13171d;
+    border-left: 1px solid rgba(255,255,255,0.08);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .spec-head { padding: 15px 16px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .spec-head h2 { margin: 0; font-size: 14px; color: #fff; }
+  .spec-head p { margin: 4px 0 0; font-size: 11px; color: #8c96a6; line-height: 1.45; }
+  .spec-body { flex: 1; overflow-y: auto; padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 9px; }
+  .chg-card { background: rgba(255,255,255,0.032); border: 1px solid rgba(255,255,255,0.08); border-radius: 11px; padding: 9.5px 11px; }
+  .chg-title { font-size: 12px; font-weight: 700; color: #f4f7fb; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .chg-desc { font-size: 10.5px; line-height: 1.5; color: #9ba5b5; margin: 0; }
+  .chg-desc code { font-family: var(--mono); font-size: 9.5px; background: rgba(255,255,255,0.08); padding: 0 3px; border-radius: 3px; color: #e6ecf5; }
+  .confirm-bar { padding: 11px 14px; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(10,13,18,0.65); font-size: 10.5px; color: #a9b4c4; line-height: 1.45; }
+  .confirm-bar strong { color: #7cffb2; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- LEFT/CENTER INTERACTIVE STAGE -->
+  <section class="stage">
+    <header class="scene-bar">
+      <div class="brand-line">
+        <span class="brand-dot"></span>
+        <span class="brand-name">悟鸣文件保险箱</span>
+        <span class="brand-ver">v0.2.0 原型</span>
+      </div>
+      <nav class="scene-tabs" aria-label="切换场景">
+        <button class="scene-tab" data-scene="preview">外观预览</button>
+        <button class="scene-tab" data-scene="onboarding">① 首次引导 <span class="badge new">NEW</span></button>
+        <button class="scene-tab" data-scene="recovery">② 密保恢复 <span class="badge new">NEW</span></button>
+        <button class="scene-tab" data-scene="deposit">③ 移入&原路还原 <span class="badge chg">CHG</span></button>
+        <button class="scene-tab" data-scene="settings">④ 设置页 <span class="badge new">NEW</span></button>
+      </nav>
+    </header>
+
+    <!-- Quick 5-Style Switcher Bar -->
+    <div class="style-bar">
+      <span class="style-bar-label">切换保险箱造型 <span class="badge new">非单纯换色</span></span>
+      <button class="style-pill" data-set-style="industrial">工业极简</button>
+      <button class="style-pill active" data-set-style="bank">银行星轮金库</button>
+      <button class="style-pill" data-set-style="braun">博朗复古</button>
+      <button class="style-pill" data-set-style="antique">古董黄铜宝箱</button>
+      <button class="style-pill" data-set-style="cyber">赛博装甲舱</button>
+    </div>
+
+    <div class="desktop">
+      <!-- Simulated Desktop Files -->
+      <aside class="desk-files">
+        <div class="desk-files-title">
+          <span>模拟电脑原位置</span>
+          <span class="badge chg">拖入消失</span>
+        </div>
+        <div id="deskFilesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </aside>
+
+      <!-- Current Style Spec Callout -->
+      <aside class="style-callout">
+        <div class="style-callout-title">
+          <span id="calloutTitle">银行星轮金库</span>
+          <span class="badge new">造型</span>
+        </div>
+        <p class="style-callout-desc" id="calloutDesc">12颗外圈钢质铆钉 + 经典5辐旋转手轮 + 黄铜铭牌 + 厚钢门边框</p>
+      </aside>
+
+      <!-- V-05 HARDWARE WIDGET -->
+      <div class="vault-wrap">
+        <div class="vault-shadow"></div>
+        <div class="chassis" id="chassis">
+          <!-- Hardware Structural Ornaments (per style) -->
+          <div class="hw-deco" style="z-index:2;">
+            <div class="rivet-frame" id="rivetFrame"></div>
+            <div class="brass-corners">
+              <div class="brass-corner tl"></div>
+              <div class="brass-corner tr"></div>
+              <div class="brass-corner bl"></div>
+              <div class="brass-corner br"></div>
+            </div>
+            <div class="hazard-stripe"></div>
+            <div class="braun-stripe">
+              <i style="background:#e04a1e"></i>
+              <i style="background:#eab308"></i>
+              <i style="background:#2563eb"></i>
+            </div>
+          </div>
+          <div class="bank-plaque">◆ WUMING RESERVE · NO.05 ◆</div>
+
+          <div class="topbar">
+            <div class="vents"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="app-tag"><span>悟鸣文件保险箱</span></div>
+            <div class="win-btns">
+              <button class="w-btn" id="openSettingsBtn" title="设置">⚙</button>
+              <button class="w-btn">—</button>
+              <button class="w-btn">×</button>
+            </div>
+          </div>
+
+          <div class="night-drop" id="nightDrop">
+            <div class="night-drop-label">
+              <span>快速投递暗槽</span>
+              <span class="badge chg">默认移除原文件</span>
+            </div>
+            <span class="night-drop-tag">拖入/点击</span>
+          </div>
+
+          <div class="oled">
+            <div class="oled-top">
+              <div class="oled-left">
+                <span class="led" id="led"></span>
+                <span class="oled-model">V-05</span>
+                <span class="oled-pill" id="oledStyleTag">BANK VAULT</span>
+              </div>
+              <div class="oled-count">SEALED <strong id="oledCount">002</strong></div>
+            </div>
+            <div class="oled-msg" id="oledMsg">● LOCKED · 请输入密码或使用自定义密保恢复</div>
+            <div class="tumblers">
+              <div class="t-slot active"><span>↻</span><span id="t0">28</span></div>
+              <span style="opacity:.5;font-size:10px;">›</span>
+              <div class="t-slot"><span>↺</span><span id="t1">--</span></div>
+              <span style="opacity:.5;font-size:10px;">›</span>
+              <div class="t-slot"><span>↻</span><span id="t2">--</span></div>
+            </div>
+          </div>
+
+          <div class="bay">
+            <!-- Locked Door -->
+            <div class="door-view" id="doorView">
+              <div class="bolts-strip">
+                <div class="bolt-nub"></div>
+                <div class="bolt-nub"></div>
+                <div class="bolt-nub"></div>
+              </div>
+
+              <div class="door-mid">
+                <div class="dial-wrap">
+                  <svg class="dial-ring-svg" id="dialSvg" viewBox="0 0 200 200"></svg>
+                  <div class="dial-center-readout">
+                    <strong id="dialReadout">28</strong>
+                    <span>按压确认</span>
+                  </div>
+                </div>
+                <div class="handle-slot" id="handleSlot"></div>
+              </div>
+
+              <div class="door-actions">
+                <button class="pill-btn orange" id="demoUnlockBtn">▶ 模拟开锁</button>
+                <button class="pill-btn" id="demoWrongBtn">✕ 模拟错密</button>
+              </div>
+              <div class="door-footer">
+                <span>LOCAL OFFLINE VAULT</span>
+                <button class="forgot-link" id="openRecoveryBtn">
+                  <span>忘记密码？</span>
+                  <span class="badge new">NEW</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Open Chamber -->
+            <div class="chamber-view" id="chamberView">
+              <div class="chamber-head">
+                <span>金库内胆（已记原路径）</span>
+                <span class="badge new" id="restoreModeBadge">取出默认还原原位置</span>
+              </div>
+              <div class="chamber-list" id="chamberList"></div>
+              <div style="display:flex;gap:7px;">
+                <button class="cta-btn" id="slamLockBtn" style="padding:8px;">关门上锁 SLAM LOCK</button>
+                <button class="sheet-close" id="quickDepositBtn">模拟拖入</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ① FIRST-RUN ONBOARDING -->
+          <div class="sheet" id="onboardingSheet">
+            <div class="sheet-head">
+              <h3>首次启动 · 悟鸣文件保险箱 <span class="badge new">NEW</span></h3>
+            </div>
+            <div class="sheet-body">
+              <div class="intro-box">
+                首次使用请设定 <strong>3 组初始密码</strong>，并<strong>完全自由自定义</strong>一个恢复问题和答案。忘记密码时，答对即可重设密码，文件 100% 保留。
+              </div>
+              <div class="field">
+                <label>1. 初始机械密码（00–99）<span class="badge new">必填</span></label>
+                <div class="combo-inputs">
+                  <input class="inp" id="initC0" type="number" min="0" max="99" value="28" />
+                  <input class="inp" id="initC1" type="number" min="0" max="99" value="66" />
+                  <input class="inp" id="initC2" type="number" min="0" max="99" value="90" />
+                </div>
+              </div>
+              <div class="field">
+                <label>2. 自定义恢复问题（自由输入）<span class="badge new">支持自定义</span></label>
+                <input class="inp" id="initQuestion" type="text" placeholder="自由输入你的问题，如：只有我知道的暗号？" value="" />
+                <div class="chip-row">
+                  <span class="chip-hint">灵感参考：</span>
+                  <button class="q-chip" type="button" data-q="我第一只宠物的名字？">宠物名字</button>
+                  <button class="q-chip" type="button" data-q="只有我知道的暗号是什么？">专属暗号</button>
+                  <button class="q-chip" type="button" data-q="我最难忘的旅行城市？">旅行城市</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>3. 自定义恢复答案（自由输入，独立 Argon2id 加密）</label>
+                <input class="inp" id="initAnswer" type="text" placeholder="自由输入你的专属答案（不限制格式）" value="" />
+              </div>
+              <button class="cta-btn" id="finishInitBtn">完成初始化并启用保险箱</button>
+            </div>
+          </div>
+
+          <!-- ② FORGOT PASSWORD RECOVERY -->
+          <div class="sheet" id="recoverySheet">
+            <div class="sheet-head">
+              <h3>密码恢复 · 自定义密保 <span class="badge new">NEW</span></h3>
+              <button class="sheet-close" id="closeRecoveryBtn">返回</button>
+            </div>
+            <div class="sheet-body">
+              <div id="recoveryStep1" style="display:flex;flex-direction:column;gap:10px;">
+                <div class="intro-box">回答你自定义的恢复问题，验证通过后解封主密钥并重设新密码。</div>
+                <div class="s-card highlight-new">
+                  <div style="font-size:9.5px;color:#7cffb2;font-family:var(--mono);">YOUR CUSTOM QUESTION</div>
+                  <div id="displayRecoveryQ" style="font-size:13px;font-weight:700;color:#fff;"></div>
+                </div>
+                <div class="field">
+                  <label>请输入你的自定义答案</label>
+                  <input class="inp" id="verifyAnswerInp" type="text" placeholder="输入答案..." />
+                  <small style="font-size:9.8px;color:#8c96a6;">原型演示当前答案：<code id="demoAnsHint" style="color:#ffd070;"></code></small>
+                </div>
+                <div id="recoveryErr" style="display:none;font-size:11px;color:#ff7b72;">✕ 答案不正确，请重试</div>
+                <button class="cta-btn" id="verifyAnsBtn">验证答案并重设密码</button>
+              </div>
+              <div id="recoveryStep2" style="display:none;flex-direction:column;gap:10px;">
+                <div class="intro-box" style="border-color:rgba(61,255,143,0.45);background:rgba(61,255,143,0.08);color:#d7ffea;">
+                  ✓ 验证通过！请设置新的 3 组机械密码，历史文件 100% 保留。
+                </div>
+                <div class="combo-inputs">
+                  <input class="inp" id="resetC0" type="number" min="0" max="99" value="18" />
+                  <input class="inp" id="resetC1" type="number" min="0" max="99" value="52" />
+                  <input class="inp" id="resetC2" type="number" min="0" max="99" value="88" />
+                </div>
+                <button class="cta-btn" id="saveResetComboBtn">保存新密码并开启金库</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ④ SETTINGS SHEET -->
+          <div class="sheet" id="settingsSheet">
+            <div class="sheet-head">
+              <h3>系统设置 · 悟鸣文件保险箱 <span class="badge chg">已更名</span></h3>
+              <button class="sheet-close" id="closeSettingsBtn">完成</button>
+            </div>
+            <div class="sheet-body">
+              <div class="s-card highlight-new">
+                <div class="s-row">
+                  <strong style="font-size:11.5px;">保险箱造型样式</strong>
+                  <span class="badge new">5款不同结构</span>
+                </div>
+                <div class="style-grid" id="settingsStyleGrid"></div>
+              </div>
+
+              <div class="s-card highlight-new">
+                <div class="s-row">
+                  <strong style="font-size:11.5px;">自定义密保问题与答案</strong>
+                  <span class="badge new">可随时改写</span>
+                </div>
+                <input class="inp" id="editQuestionInp" type="text" placeholder="自定义恢复问题..." />
+                <input class="inp" id="editAnswerInp" type="text" placeholder="自定义新答案（留空则不修改）" />
+                <button class="cta-btn" id="saveCustomQaBtn" style="padding:7px;font-size:11px;">更新自定义问题与答案</button>
+              </div>
+
+              <div class="s-card highlight-chg">
+                <div class="s-row">
+                  <strong style="font-size:11.5px;">拖入与取出路径策略</strong>
+                  <span class="badge chg">CHG</span>
+                </div>
+                <div class="radio-stack">
+                  <label class="radio-opt">
+                    <input type="radio" name="depositMode" value="move" checked />
+                    <span><strong>默认移入</strong>（加密校验后原文件消失）</span>
+                  </label>
+                  <label class="radio-opt">
+                    <input type="radio" name="depositMode" value="copy" />
+                    <span>仅复制加密备份（保留原文件）</span>
+                  </label>
+                </div>
+                <div class="radio-stack" style="margin-top:3px;">
+                  <label class="radio-opt">
+                    <input type="radio" name="restoreMode" value="original" checked />
+                    <span><strong>取出默认还原到原始位置</strong></span>
+                  </label>
+                  <label class="radio-opt">
+                    <input type="radio" name="restoreMode" value="ask" />
+                    <span>取出时每次手动选择新位置</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="toast" id="toast">已就绪</div>
+        </div>
+      </div>
+
+      <div class="stage-footer-pill">
+        <span>✨ 点击上方<strong> 5 个造型按钮</strong>即可对比 <strong>不同门栓、把手、边框与表盘结构</strong>（不是简单换色！）</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT CHANGE CHECKLIST -->
+  <aside class="spec-panel">
+    <div class="spec-head">
+      <h2>v0.2.0 改动核实清单</h2>
+      <p>已根据你的新要求更新 <strong>自定义密保问答</strong> 与 <strong>5 款结构完全不同的保险箱造型</strong>。</p>
+    </div>
+    <div class="spec-body">
+      <div class="chg-card">
+        <div class="chg-title"><span>1. 更名「悟鸣文件保险箱」</span><span class="badge chg">CHG</span></div>
+        <p class="chg-desc">同步更新应用名、窗口/托盘标题、设置标题及 Mac/Win 安装包名称。</p>
+      </div>
+      <div class="chg-card">
+        <div class="chg-title"><span>2. 记住原路径 & 默认原路还原</span><span class="badge new">NEW</span></div>
+        <p class="chg-desc">拖入时加密记录 <code>original_path</code>；取出默认还原回原文件夹（被删自动重建、同名自动避重），设置页可切为「手动选新位置」。</p>
+      </div>
+      <div class="chg-card">
+        <div class="chg-title"><span>3. 默认拖入后原文件消失</span><span class="badge chg">CHG</span></div>
+        <p class="chg-desc">默认 <code>deposit_mode = "move"</code>：先加密落盘并 <code>sync_all()</code>，再移除原文件/原目录。</p>
+      </div>
+      <div class="chg-card">
+        <div class="chg-title"><span>4. 自定义密保问题 & 答案恢复</span><span class="badge new">NEW</span></div>
+        <p class="chg-desc">首次引导与设置页均支持<strong>完全自由输入问题和答案</strong>（灵感参考词可选可不选）。答案经独立 <code>Argon2id</code> 包裹主 <code>DEK</code>，不存明文；答对即可重设新密码且文件 100% 保留。</p>
+      </div>
+      <div class="chg-card">
+        <div class="chg-title"><span>5. 5 款不同结构保险箱造型</span><span class="badge new">NEW</span></div>
+        <p class="chg-desc">
+          不是简单换色，每款均有独立门体轮廓、把手与表盘：<br/>
+          • <strong>工业极简</strong>：CNC 倒角 + 镀铬直杆把手<br/>
+          • <strong>银行星轮金库</strong>：12 颗铆钉 + 5 辐旋转手轮 + 黄铜铭牌<br/>
+          • <strong>博朗复古</strong>：大圆角 + 三色条纹 + 红色拨杆把手<br/>
+          • <strong>古董黄铜宝箱</strong>：包角铜饰 + 雕刻纹盘 + 黄铜 T 型把手<br/>
+          • <strong>赛博装甲舱</strong>：八角切面 + 警示斜纹 + 六角核心 + 液压栓
+        </p>
+      </div>
+    </div>
+    <div class="confirm-bar">
+      <strong>确认后：</strong>回复「确认研发」，我将自动关闭此原型页，一次性完成代码升级、测试、Mac/Win 重新打包、启动新版并推送 GitHub。
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const STYLES = {
+    industrial: {
+      name: "工业极简",
+      tag: "INDUSTRIAL",
+      desc: "CNC 倒角枪灰机身 + 镀铬直杆把手 + 经典 100 刻度圆形表盘 + 绿光 OLED"
+    },
+    bank: {
+      name: "银行星轮金库",
+      tag: "BANK VAULT",
+      desc: "12 颗外圈钢质铆钉 + 经典 5 辐旋转手轮 + 黄铜铭牌 + 厚重锻钢门框"
+    },
+    braun: {
+      name: "博朗复古",
+      tag: "BRAUN 1968",
+      desc: "大圆角米白机身 + 顶部三色条纹 + 红色极简拨杆把手 + 圆形跑道屏"
+    },
+    antique: {
+      name: "古董黄铜宝箱",
+      tag: "ANTIQUE",
+      desc: "四角黄铜 L 型包角 + 双层雕花内框 + 复古怀表盘 + 黄铜 T 型把手"
+    },
+    cyber: {
+      name: "赛博装甲舱",
+      tag: "CYBER HATCH",
+      desc: "八角切面装甲外壳 + 黄黑警示斜纹 + 六角核心表盘 + 双活塞液压栓"
+    }
+  };
+
+  const state = {
+    style: "bank",
+    combo: [28, 66, 90],
+    question: "我大学宿舍门牌号和暗号？",
+    answer: "402-悟空",
+    depositMode: "move",
+    restoreMode: "original",
+    isOpen: false,
+    deskFiles: [
+      { id: "f1", name: "财务报表_2026.xlsx", dir: "~/Desktop", ext: "XLSX", color: "#22a06b", present: true },
+      { id: "f2", name: "股权协议.pdf", dir: "~/Documents/合同", ext: "PDF", color: "#e5484d", present: true },
+      { id: "f3", name: "私人相册/", dir: "~/Pictures", ext: "DIR", color: "#6e56cf", present: true },
+    ],
+    vaultItems: [
+      { id: "v0", name: "护照扫描件_高清.png", dir: "~/Documents/证件", ext: "PNG", deskId: null },
+      { id: "v1", name: "核心密钥备份.txt", dir: "~/Desktop", ext: "TXT", deskId: null },
+    ]
+  };
+
+  const el = {
+    chassis: document.getElementById("chassis"),
+    rivetFrame: document.getElementById("rivetFrame"),
+    dialSvg: document.getElementById("dialSvg"),
+    handleSlot: document.getElementById("handleSlot"),
+    oledStyleTag: document.getElementById("oledStyleTag"),
+    calloutTitle: document.getElementById("calloutTitle"),
+    calloutDesc: document.getElementById("calloutDesc"),
+    settingsStyleGrid: document.getElementById("settingsStyleGrid"),
+    deskFilesList: document.getElementById("deskFilesList"),
+    doorView: document.getElementById("doorView"),
+    chamberView: document.getElementById("chamberView"),
+    chamberList: document.getElementById("chamberList"),
+    restoreModeBadge: document.getElementById("restoreModeBadge"),
+    led: document.getElementById("led"),
+    oledCount: document.getElementById("oledCount"),
+    oledMsg: document.getElementById("oledMsg"),
+    t0: document.getElementById("t0"),
+    t1: document.getElementById("t1"),
+    t2: document.getElementById("t2"),
+    dialReadout: document.getElementById("dialReadout"),
+    onboardingSheet: document.getElementById("onboardingSheet"),
+    recoverySheet: document.getElementById("recoverySheet"),
+    settingsSheet: document.getElementById("settingsSheet"),
+    displayRecoveryQ: document.getElementById("displayRecoveryQ"),
+    demoAnsHint: document.getElementById("demoAnsHint"),
+    verifyAnswerInp: document.getElementById("verifyAnswerInp"),
+    recoveryErr: document.getElementById("recoveryErr"),
+    recoveryStep1: document.getElementById("recoveryStep1"),
+    recoveryStep2: document.getElementById("recoveryStep2"),
+    initQuestion: document.getElementById("initQuestion"),
+    initAnswer: document.getElementById("initAnswer"),
+    editQuestionInp: document.getElementById("editQuestionInp"),
+    editAnswerInp: document.getElementById("editAnswerInp"),
+    openRecoveryBtn: document.getElementById("openRecoveryBtn"),
+    toast: document.getElementById("toast"),
+  };
+
+  function pad2(n) { return String(((n % 100) + 100) % 100).padStart(2, "0"); }
+  let toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2500);
+  }
+
+  /* Build 12 steel rivets around bank vault perimeter */
+  function buildRivets() {
+    const pts = [
+      [12, 12], [134, 12], [258, 12], [380, 12],
+      [12, 180], [380, 180], [12, 360], [380, 360],
+      [12, 522], [134, 522], [258, 522], [380, 522]
+    ];
+    el.rivetFrame.innerHTML = pts.map(([x, y]) => `<span class="rivet" style="left:${x - 4.5}px;top:${y - 4.5}px;"></span>`).join("");
+  }
+
+  /* Structurally distinct dial SVGs */
+  function renderDial(style) {
+    let ticks = "";
+    for (let i = 0; i < 60; i++) {
+      const a = (i * 6 - 90) * Math.PI / 180;
+      const maj = i % 5 === 0;
+      const r1 = 84, r2 = maj ? 72 : 78;
+      const col = style === "antique" ? (maj ? "#ffe3a1" : "#a88240")
+        : style === "cyber" ? (maj ? "#4efce0" : "#1f7a6c")
+        : style === "braun" ? (maj ? "#fff" : "#8b8579")
+        : (maj ? "#f2f5f9" : "#8f98a6");
+      ticks += `<line x1="${(100 + Math.cos(a) * r1).toFixed(1)}" y1="${(100 + Math.sin(a) * r1).toFixed(1)}" x2="${(100 + Math.cos(a) * r2).toFixed(1)}" y2="${(100 + Math.sin(a) * r2).toFixed(1)}" stroke="${col}" stroke-width="${maj ? 2.2 : 1.1}"/>`;
+    }
+
+    if (style === "cyber") {
+      el.dialSvg.innerHTML = `
+        <polygon points="100,6 182,53 182,147 100,194 18,147 18,53" fill="#0d131a" stroke="#28e0b9" stroke-width="3"/>
+        <polygon points="100,20 170,60 170,140 100,180 30,140 30,60" fill="#080c11" stroke="rgba(40,224,185,0.35)" stroke-width="1.2"/>
+        ${ticks}
+        <polygon points="100,48 145,74 145,126 100,152 55,126 55,74" fill="#131c26" stroke="#28e0b9" stroke-width="1.6"/>
+        <polygon points="92,4 108,4 100,18" fill="#facc15"/>
+      `;
+    } else if (style === "antique") {
+      el.dialSvg.innerHTML = `
+        <circle cx="100" cy="100" r="94" fill="#2b1e10" stroke="#dfb45e" stroke-width="5"/>
+        <circle cx="100" cy="100" r="85" fill="#1b130a" stroke="rgba(235,195,105,0.45)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        ${ticks}
+        <circle cx="100" cy="100" r="46" fill="url(#brassCap)" stroke="#f0c875" stroke-width="2"/>
+        <defs><radialGradient id="brassCap" cx="35%" cy="30%"><stop offset="0%" stop-color="#c99c4a"/><stop offset="100%" stop-color="#4e3716"/></radialGradient></defs>
+        <polygon points="92,6 108,6 100,20" fill="#ff9f2e"/>
+      `;
+    } else if (style === "braun") {
+      el.dialSvg.innerHTML = `
+        <circle cx="100" cy="100" r="94" fill="#22201c" stroke="#c8c0b2" stroke-width="3"/>
+        <circle cx="100" cy="100" r="85" fill="#161513"/>
+        ${ticks}
+        <circle cx="100" cy="100" r="44" fill="#2d2a25" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+        <polygon points="92,5 108,5 100,19" fill="#e04a1e"/>
+      `;
+    } else if (style === "bank") {
+      el.dialSvg.innerHTML = `
+        <circle cx="100" cy="100" r="95" fill="#232830" stroke="#9aa5b5" stroke-width="4"/>
+        <circle cx="100" cy="100" r="86" fill="#14181e" stroke="#c89e48" stroke-width="1.8"/>
+        ${ticks}
+        <circle cx="100" cy="100" r="45" fill="#2c333d" stroke="#d9b15f" stroke-width="2"/>
+        <polygon points="92,5 108,5 100,19" fill="#e7b854"/>
+      `;
+    } else {
+      el.dialSvg.innerHTML = `
+        <circle cx="100" cy="100" r="94" fill="#1a1d22" stroke="#4f5662" stroke-width="3"/>
+        <circle cx="100" cy="100" r="86" fill="#121418"/>
+        ${ticks}
+        <circle cx="100" cy="100" r="43" fill="#2c313a" stroke="rgba(255,255,255,0.16)" stroke-width="1.4"/>
+        <polygon points="92,5 108,5 100,19" fill="#ff453a"/>
+      `;
+    }
+  }
+
+  /* Structurally distinct Handle SVGs */
+  function renderHandle(style) {
+    if (style === "bank") {
+      // Classic 5-spoke bank vault wheel handle!
+      let spokes = "";
+      for (let i = 0; i < 5; i++) {
+        const a = (i * 72 - 90) * Math.PI / 180;
+        const x2 = 50 + Math.cos(a) * 38;
+        const y2 = 66 + Math.sin(a) * 38;
+        spokes += `<line x1="50" y1="66" x2="${x2}" y2="${y2}" stroke="#d9e0ea" stroke-width="7" stroke-linecap="round"/>`;
+        spokes += `<circle cx="${x2}" cy="${y2}" r="5.5" fill="#e6be6c" stroke="#232830" stroke-width="1.5"/>`;
+      }
+      el.handleSlot.innerHTML = `
+        <svg viewBox="0 0 100 132">
+          <circle cx="50" cy="66" r="40" fill="none" stroke="#9aa6b8" stroke-width="6"/>
+          ${spokes}
+          <circle cx="50" cy="66" r="14" fill="#d4b165" stroke="#1b1f26" stroke-width="2.5"/>
+          <circle cx="50" cy="66" r="5" fill="#262c35"/>
+        </svg>`;
+    } else if (style === "antique") {
+      // Vintage Brass T-Handle
+      el.handleSlot.innerHTML = `
+        <svg viewBox="0 0 100 132">
+          <rect x="34" y="50" width="32" height="32" rx="16" fill="#5e4318" stroke="#f0c875" stroke-width="2.5"/>
+          <rect x="14" y="58" width="72" height="16" rx="8" fill="url(#brassH)" stroke="#4f3611" stroke-width="1.5"/>
+          <rect x="44" y="34" width="12" height="64" rx="6" fill="url(#brassH)" opacity="0.9"/>
+          <circle cx="50" cy="66" r="9" fill="#ffe196" stroke="#5c4116" stroke-width="2"/>
+          <defs><linearGradient id="brassH" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe296"/><stop offset="55%" stop-color="#b68635"/><stop offset="100%" stop-color="#5a3f15"/></linearGradient></defs>
+        </svg>`;
+    } else if (style === "braun") {
+      // Iconic Braun red chunky lever handle
+      el.handleSlot.innerHTML = `
+        <svg viewBox="0 0 100 132">
+          <circle cx="50" cy="66" r="24" fill="#d1c9ba" stroke="#9e9687" stroke-width="2"/>
+          <rect x="40" y="20" width="20" height="84" rx="10" fill="#e04a1e" stroke="#a6310e" stroke-width="1.5"/>
+          <circle cx="50" cy="66" r="10" fill="#f7f4ee"/>
+        </svg>`;
+    } else if (style === "cyber") {
+      // Dual-piston hydraulic tactical latch
+      el.handleSlot.innerHTML = `
+        <svg viewBox="0 0 100 132">
+          <rect x="26" y="18" width="12" height="96" rx="2" fill="#18222e" stroke="#28e0b9" stroke-width="1.5"/>
+          <rect x="62" y="18" width="12" height="96" rx="2" fill="#18222e" stroke="#28e0b9" stroke-width="1.5"/>
+          <rect x="18" y="52" width="64" height="28" rx="3" fill="#0f1720" stroke="#facc15" stroke-width="2"/>
+          <line x1="28" y1="66" x2="72" y2="66" stroke="#28e0b9" stroke-width="3" stroke-dasharray="6 4"/>
+        </svg>`;
+    } else {
+      // Industrial vertical chrome bar handle
+      el.handleSlot.innerHTML = `
+        <svg viewBox="0 0 100 132">
+          <circle cx="50" cy="66" r="21" fill="#8b94a3" stroke="#22252b" stroke-width="2"/>
+          <rect x="40" y="8" width="20" height="116" rx="10" fill="url(#chBar)"/>
+          <circle cx="50" cy="66" r="12" fill="#dce2ea" stroke="#454c57" stroke-width="1.5"/>
+          <defs><linearGradient id="chBar" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#4e5561"/><stop offset="36%" stop-color="#f2f6fa"/><stop offset="70%" stop-color="#9ca5b2"/><stop offset="100%" stop-color="#434a54"/></linearGradient></defs>
+        </svg>`;
+    }
+  }
+
+  function miniIcon(style) {
+    if (style === "bank") return `<svg viewBox="0 0 36 36"><rect x="3" y="3" width="30" height="30" rx="4" fill="#2c333d" stroke="#8a96a8" stroke-width="2"/><circle cx="15" cy="18" r="6" fill="none" stroke="#e6be6c" stroke-width="1.8"/><circle cx="26" cy="18" r="4" fill="none" stroke="#dce2ea" stroke-width="1.6"/></svg>`;
+    if (style === "braun") return `<svg viewBox="0 0 36 36"><rect x="3" y="3" width="30" height="30" rx="9" fill="#ece6da" stroke="#a69e8e" stroke-width="1.6"/><circle cx="15" cy="19" r="6" fill="#22201c"/><rect x="24" y="10" width="4" height="17" rx="2" fill="#e04a1e"/></svg>`;
+    if (style === "antique") return `<svg viewBox="0 0 36 36"><rect x="3" y="3" width="30" height="30" rx="3" fill="#46321b" stroke="#e6be6c" stroke-width="2"/><circle cx="15" cy="18" r="6" fill="#1e150b" stroke="#e6be6c" stroke-width="1.5"/><rect x="22" y="16" width="8" height="4" rx="2" fill="#e6be6c"/></svg>`;
+    if (style === "cyber") return `<svg viewBox="0 0 36 36"><polygon points="9,3 27,3 33,9 33,27 27,33 9,33 3,27 3,9" fill="#0f1720" stroke="#28e0b9" stroke-width="1.8"/><polygon points="15,12 20,15 20,21 15,24 10,21 10,15" fill="none" stroke="#28e0b9" stroke-width="1.6"/><rect x="23" y="14" width="6" height="8" fill="#facc15"/></svg>`;
+    return `<svg viewBox="0 0 36 36"><rect x="3" y="3" width="30" height="30" rx="7" fill="#252930" stroke="#626975" stroke-width="1.6"/><circle cx="15" cy="18" r="6" fill="#14171b" stroke="#cfd6e0" stroke-width="1.4"/><rect x="24" y="9" width="4" height="18" rx="2" fill="#cfd6e0"/></svg>`;
+  }
+
+  function buildSettingsStyleGrid() {
+    el.settingsStyleGrid.innerHTML = Object.entries(STYLES).map(([id, meta]) => `
+      <button class="style-card ${id === state.style ? "active" : ""}" data-set-style="${id}" title="${meta.name}">
+        ${miniIcon(id)}
+        <span>${meta.name.slice(0, 2)}</span>
+      </button>
+    `).join("");
+    el.settingsStyleGrid.querySelectorAll("[data-set-style]").forEach((b) => {
+      b.addEventListener("click", () => setStyle(b.dataset.setStyle));
+    });
+  }
+
+  function setStyle(styleId) {
+    state.style = styleId;
+    document.documentElement.setAttribute("data-style", styleId);
+    const meta = STYLES[styleId];
+    el.oledStyleTag.textContent = meta.tag;
+    el.calloutTitle.textContent = meta.name;
+    el.calloutDesc.textContent = meta.desc;
+    renderDial(styleId);
+    renderHandle(styleId);
+    document.querySelectorAll("[data-set-style]").forEach((b) => b.classList.toggle("active", b.dataset.setStyle === styleId));
+  }
+
+  function closeSheets() {
+    el.onboardingSheet.classList.remove("open");
+    el.recoverySheet.classList.remove("open");
+    el.settingsSheet.classList.remove("open");
+  }
+
+  function setVaultOpen(open) {
+    state.isOpen = open;
+    el.doorView.style.display = open ? "none" : "flex";
+    el.chamberView.classList.toggle("active", open);
+    el.led.className = "led" + (open ? " open" : "");
+    el.oledMsg.className = "oled-msg";
+    el.oledMsg.textContent = open ? "● UNLOCKED · 取出默认还原原位置" : "● LOCKED · 请输入密码或使用自定义密保恢复";
+    el.t0.textContent = pad2(state.combo[0]);
+    el.t1.textContent = open ? pad2(state.combo[1]) : "--";
+    el.t2.textContent = open ? pad2(state.combo[2]) : "--";
+    el.dialReadout.textContent = pad2(state.combo[0]);
+    renderChamber();
+  }
+
+  function setScene(scene) {
+    document.querySelectorAll(".scene-tab").forEach((t) => t.classList.toggle("active", t.dataset.scene === scene));
+    closeSheets();
+    if (scene === "preview") {
+      setVaultOpen(false);
+    } else if (scene === "onboarding") {
+      setVaultOpen(false);
+      el.onboardingSheet.classList.add("open");
+    } else if (scene === "recovery") {
+      setVaultOpen(false);
+      el.displayRecoveryQ.textContent = state.question;
+      el.demoAnsHint.textContent = state.answer;
+      el.recoveryStep1.style.display = "flex";
+      el.recoveryStep2.style.display = "none";
+      el.recoveryErr.style.display = "none";
+      el.verifyAnswerInp.value = "";
+      el.recoverySheet.classList.add("open");
+    } else if (scene === "deposit") {
+      setVaultOpen(true);
+    } else if (scene === "settings") {
+      el.editQuestionInp.value = state.question;
+      el.editAnswerInp.value = "";
+      el.settingsSheet.classList.add("open");
+    }
+  }
+
+  function renderDeskFiles() {
+    el.deskFilesList.innerHTML = "";
+    const vis = state.deskFiles.filter((f) => f.present);
+    if (!vis.length) {
+      el.deskFilesList.innerHTML = `<div class="d-empty">✓ 原文件已全部移入消失<br/>点开金库「取出」一键还原原处</div>`;
+      return;
+    }
+    for (const f of vis) {
+      const card = document.createElement("div");
+      card.className = "d-file";
+      card.draggable = true;
+      card.innerHTML = `<div class="d-ico" style="background:${f.color}">${f.ext}</div><div class="d-meta"><div class="d-name">${f.name}</div><div class="d-path">${f.dir}</div></div>`;
+      card.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", f.id));
+      card.addEventListener("click", () => depositFile(f.id));
+      el.deskFilesList.appendChild(card);
+    }
+  }
+
+  function renderChamber() {
+    el.oledCount.textContent = String(state.vaultItems.length).padStart(3, "0");
+    el.restoreModeBadge.textContent = state.restoreMode === "original" ? "取出默认还原原位置" : "取出时手动选新位置";
+    el.chamberList.innerHTML = "";
+    for (const item of state.vaultItems) {
+      const row = document.createElement("div");
+      row.className = "v-item";
+      row.innerHTML = `<div class="d-ico" style="width:24px;height:26px;background:rgba(255,122,26,0.22);color:#ffaa66;border:1px solid rgba(255,122,26,0.35);">${item.ext}</div><div class="v-meta"><div class="v-name">${item.name}</div><div class="v-origin">原路径: ${item.dir}</div></div><button class="v-btn">取出</button>`;
+      row.querySelector("button").addEventListener("click", () => extractItem(item.id));
+      el.chamberList.appendChild(row);
+    }
+  }
+
+  function depositFile(id) {
+    const f = state.deskFiles.find((x) => x.id === id && x.present);
+    if (!f) return;
+    if (state.depositMode === "move") f.present = false;
+    state.vaultItems.unshift({ id: "v-" + Date.now(), name: f.name, dir: f.dir, ext: f.ext, deskId: f.id });
+    renderDeskFiles();
+    renderChamber();
+    showToast(state.depositMode === "move" ? `原文件已消失，已记录原路径 ${f.dir}` : `已加密备份，保留原文件`);
+  }
+
+  function extractItem(id) {
+    const idx = state.vaultItems.findIndex((x) => x.id === id);
+    if (idx === -1) return;
+    const item = state.vaultItems[idx];
+    if (state.restoreMode === "original") {
+      if (item.deskId) {
+        const df = state.deskFiles.find((d) => d.id === item.deskId);
+        if (df) df.present = true;
+      }
+      state.vaultItems.splice(idx, 1);
+      renderDeskFiles();
+      renderChamber();
+      showToast(`✓ 已还原至原始位置：${item.dir}/${item.name}`);
+    } else {
+      state.vaultItems.splice(idx, 1);
+      renderChamber();
+      showToast(`已弹出「选择新位置」→ 解密导出 ${item.name}`);
+    }
+  }
+
+  // Event bindings
+  document.querySelectorAll(".scene-tab").forEach((t) => t.addEventListener("click", () => setScene(t.dataset.scene)));
+  document.querySelectorAll(".style-bar [data-set-style]").forEach((b) => b.addEventListener("click", () => setStyle(b.dataset.setStyle)));
+  document.querySelectorAll(".q-chip").forEach((c) => c.addEventListener("click", () => { el.initQuestion.value = c.dataset.q; el.initQuestion.focus(); }));
+
+  document.getElementById("finishInitBtn").addEventListener("click", () => {
+    const q = el.initQuestion.value.trim();
+    const a = el.initAnswer.value.trim();
+    if (!q || !a) { showToast("请先输入你的自定义恢复问题与答案"); return; }
+    state.combo = [Number(document.getElementById("initC0").value) || 0, Number(document.getElementById("initC1").value) || 0, Number(document.getElementById("initC2").value) || 0];
+    state.question = q;
+    state.answer = a;
+    showToast(`✓ 已保存自定义问题与密码 ${state.combo.map(pad2).join("-")}`);
+    setScene("recovery");
+  });
+
+  document.getElementById("openSettingsBtn").addEventListener("click", () => setScene("settings"));
+  document.getElementById("closeSettingsBtn").addEventListener("click", () => setScene("preview"));
+  document.getElementById("openRecoveryBtn").addEventListener("click", () => setScene("recovery"));
+  document.getElementById("closeRecoveryBtn").addEventListener("click", () => setScene("preview"));
+
+  document.getElementById("verifyAnsBtn").addEventListener("click", () => {
+    if (el.verifyAnswerInp.value.trim().toLowerCase() === state.answer.trim().toLowerCase()) {
+      el.recoveryErr.style.display = "none";
+      el.recoveryStep1.style.display = "none";
+      el.recoveryStep2.style.display = "flex";
+    } else {
+      el.recoveryErr.style.display = "block";
+      el.chassis.classList.remove("shake"); void el.chassis.offsetWidth; el.chassis.classList.add("shake");
+    }
+  });
+  document.getElementById("saveResetComboBtn").addEventListener("click", () => {
+    state.combo = [Number(document.getElementById("resetC0").value) || 0, Number(document.getElementById("resetC1").value) || 0, Number(document.getElementById("resetC2").value) || 0];
+    setScene("deposit");
+    showToast(`✓ 新密码 ${state.combo.map(pad2).join("-")} 已生效`);
+  });
+
+  document.getElementById("saveCustomQaBtn").addEventListener("click", () => {
+    const q = el.editQuestionInp.value.trim();
+    if (!q) { showToast("恢复问题不能为空"); return; }
+    state.question = q;
+    if (el.editAnswerInp.value.trim()) state.answer = el.editAnswerInp.value.trim();
+    showToast("✓ 自定义密保问题与答案已更新");
+  });
+
+  document.getElementById("demoUnlockBtn").addEventListener("click", () => setVaultOpen(true));
+  document.getElementById("demoWrongBtn").addEventListener("click", () => {
+    el.led.className = "led err";
+    el.oledMsg.className = "oled-msg err";
+    el.oledMsg.textContent = "✕ 密码错误 · 点击「忘记密码？」使用自定义密保";
+    el.openRecoveryBtn.classList.add("pulse");
+    el.chassis.classList.remove("shake"); void el.chassis.offsetWidth; el.chassis.classList.add("shake");
+  });
+  document.getElementById("slamLockBtn").addEventListener("click", () => setVaultOpen(false));
+  document.getElementById("quickDepositBtn").addEventListener("click", () => {
+    const n = state.deskFiles.find((f) => f.present);
+    if (n) depositFile(n.id);
+  });
+
+  document.querySelectorAll('input[name="depositMode"]').forEach((r) => r.addEventListener("change", () => { state.depositMode = r.value; }));
+  document.querySelectorAll('input[name="restoreMode"]').forEach((r) => r.addEventListener("change", () => { state.restoreMode = r.value; renderChamber(); }));
+
+  el.chassis.addEventListener("dragover", (e) => { e.preventDefault(); el.chassis.classList.add("drag-hover"); });
+  el.chassis.addEventListener("dragleave", () => el.chassis.classList.remove("drag-hover"));
+  el.chassis.addEventListener("drop", (e) => {
+    e.preventDefault();
+    el.chassis.classList.remove("drag-hover");
+    const id = e.dataTransfer.getData("text/plain");
+    if (id) depositFile(id);
+  });
+
+  buildRivets();
+  buildSettingsStyleGrid();
+  setStyle("bank");
+  renderDeskFiles();
+  setScene("preview");
+  window.__PROTO__ = { setScene, setStyle };
+})();
+</script>
+</body>
+</html>

@@ -54,6 +54,21 @@ pub fn derive_kek(combo: [u8; 3], passphrase: &str, salt: &[u8; SALT_LEN]) -> Re
     Ok(out)
 }
 
+/// Derive a 256-bit recovery KEK from the user-defined security question answer
+/// using normalized matching (trimmed + lowercase) and Argon2id.
+pub fn derive_recovery_kek(answer: &str, salt: &[u8; SALT_LEN]) -> Result<[u8; 32], CryptoError> {
+    let normalized = answer.trim().to_lowercase();
+    let material = format!("WVAULT-RECOVERY-V1:{}", normalized);
+    let params = Params::new(19_456, 2, 1, Some(32))
+        .map_err(|e| CryptoError::Kdf(e.to_string()))?;
+    let argon2 = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
+    let mut out = [0u8; 32];
+    argon2
+        .hash_password_into(material.as_bytes(), salt, &mut out)
+        .map_err(|e| CryptoError::Kdf(e.to_string()))?;
+    Ok(out)
+}
+
 /// Encrypt bytes with AES-256-GCM:
 /// Layout: "WVLT" (4) + version (1) + nonce (12) + ciphertext+tag
 pub fn encrypt_bytes(key: &[u8; 32], plaintext: &[u8]) -> Result<Vec<u8>, CryptoError> {
@@ -194,5 +209,20 @@ mod tests {
 
         let (_, other_priv) = generate_x25519_keypair();
         assert!(open_night_drop(&other_priv, &sealed).is_err());
+    }
+
+    #[test]
+    fn recovery_kek_normalizes_answer() {
+        let salt = random_bytes::<SALT_LEN>();
+        let k1 = derive_recovery_kek("  豆豆  ", &salt).unwrap();
+        let k2 = derive_recovery_kek("豆豆", &salt).unwrap();
+        assert_eq!(k1, k2);
+
+        let k3 = derive_recovery_kek("  AbC-123 ", &salt).unwrap();
+        let k4 = derive_recovery_kek("abc-123", &salt).unwrap();
+        assert_eq!(k3, k4);
+
+        let k_wrong = derive_recovery_kek("xyz", &salt).unwrap();
+        assert_ne!(k3, k_wrong);
     }
 }

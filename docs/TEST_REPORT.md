@@ -1,65 +1,61 @@
-# WVault（V-05 机械密码保险柜）测试报告
+# 悟鸣文件保险箱 v0.2.0 测试报告
 
 **测试时间**：2026-12-21  
-**版本**：`v0.1.0`  
+**版本**：`v0.2.0`  
 **GitHub 仓库**：https://github.com/chujianyun/wvault
 
 ---
 
-## 一、核心需求核验清单
+## 一、v0.2.0 需求核验清单
 
 | 需求项 | 实现与验证结果 | 状态 |
 | --- | --- | --- |
-| **1. 支持 Mac 和 Windows** | 基于 Tauri 2 + Rust 跨平台构建；本地已完成 macOS ARM64 `.app` / `.dmg` 与 Windows x64 NSIS `.exe` 打包，并配置 GitHub Actions 双平台自动构建矩阵 | ✅ 通过 |
-| **2. 多主题且在设置内可切换** | 内置 5 套工业硬件主题：`DARK` 暗夜枪灰、`RETRO` 博朗米白、`BRASS` 复古黄铜、`TITAN` 原色钛银、`STEALTH` 战术曜黑；在右上角 `⚙` 设置面板内点击即时切换并持久化到 `config.json` | ✅ 通过 |
-| **3. 超拟真保险箱音效 + 隐蔽静音** | 自研 Web Audio 物理声学引擎（钢质空腔卷积混响、棘轮与换向黄铜飞轮拾取声、双段式铜栅/钢杠杆落槽、三栓错落回缩 + 气密铰链、52Hz 重型钢门甩门落锁、死栓震动、暗槽挡板碰撞声）；主界面无显眼静音按钮，可通过 `⚙` 设置、点击顶部微孔发声格栅、快捷键 `M` 或系统托盘菜单开关 | ✅ 通过 |
-| **4. My 文件夹创建项目 & GitHub 关联** | 已创建 `/Users/wuming/Documents/Coding/my/wvault`，关联并推送至 `https://github.com/chujianyun/wvault` | ✅ 通过 |
+| **1. 软件更名「悟鸣文件保险箱」** | 同步更新 `tauri.conf.json`、窗口/托盘标题、设置页、macOS `.app`/`.dmg` 与 Windows NSIS 安装包命名 | ✅ 通过 |
+| **2. 记住原路径 & 默认取出还原原位置** | 拖入文件/文件夹（含暗槽）均加密保存 `original_path` / `original_dir` / `original_name`；取出默认自动还原回原位置（原目录被删自动重建、同名避重命名）；设置支持切换「每次手动选择新位置」 | ✅ 通过 |
+| **3. 默认拖入后原始文件消失** | 默认 `deposit_mode = "move"`，严格先加密落盘 `sync_all()` 再安全移除原文件/原目录；设置可切回保留原文件 | ✅ 通过 |
+| **4. 首次初始化 & 自定义密保问题与答案恢复** | 首次打开引导设置初始 3 组密码 + 自由自定义问题与答案；答案归一化后经独立 Argon2id KEK 包裹主 DEK（不存明文）；忘记密码答对即可重设新密码且文件 100% 保留 | ✅ 通过 |
+| **5. 5 款不同结构保险箱造型** | 银行金库（默认）、工业极简、博朗复古、古董黄铜、赛博装甲——每款拥有独立门框、表盘、门栓与旋转把手 | ✅ 通过 |
+| **6. 双平台支持 & 隐蔽静音拟真音效** | Mac + Windows 均打包成功；主立面无静音图标，可通过设置、点击顶部发声孔、`M` 键、系统托盘切换 | ✅ 通过 |
 
 ---
 
-## 二、自动化与打包测试结果
+## 二、自动化测试与打包结果
 
-### 1. Rust 加密与保险柜核心测试（`cargo test`）
-- `crypto::tests::roundtrip_aes_and_tamper_detection` ... **PASS**（Argon2id + AES-256-GCM 加解密、错密拒绝、篡改检测）
-- `crypto::tests::night_drop_x25519_seal_and_open` ... **PASS**（X25519 公钥封存 / 私钥解封）
-- `vault::tests::full_vault_lifecycle_night_drop_decoy_and_combo_change` ... **PASS**（关门投递自动入库、错密拒绝、伪装空金库隔离、文件夹自动 ZIP 封存、解密原样还原、改密码免重加密历史文件、覆写零销毁、设置持久化）
-
-### 2. 前端类型检查与构建（`pnpm typecheck && pnpm build`）
-- `tsc --noEmit`：**0 错误**
-- `vite build`：95ms 构建成功
-
-### 3. 跨平台打包与本地启动
-- **macOS App**：`src-tauri/target/release/bundle/macos/WVault.app`（`11.58 MiB`）
-- **macOS DMG**：`src-tauri/target/release/bundle/dmg/WVault_0.1.0_aarch64.dmg`（`3.92 MiB`）
-- **Windows x64 NSIS 安装包**：`src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/WVault_0.1.0_x64-setup.exe`（`2.31 MiB`）
-- **本机安装与启动**：已替换安装到 `/Applications/WVault.app` 并启动运行（`PID 27392`）。
+- **Rust 核心测试（`cargo test`）**：**4/4 PASS（0 警告）**
+  - `crypto::tests::roundtrip_aes_and_tamper_detection` ... ok
+  - `crypto::tests::night_drop_x25519_seal_and_open` ... ok
+  - `crypto::tests::recovery_kek_normalizes_answer` ... ok
+  - `vault::tests::v02_onboarding_move_restore_original_and_recovery_flow` ... ok
+- **TypeScript / Vite**：`tsc --noEmit` 0 错误，`vite build` 113ms
+- **打包产物**：
+  - macOS App：`/Applications/悟鸣文件保险箱.app`（`11.70 MiB`，已启动运行 PID `44283`）
+  - macOS DMG：`src-tauri/target/release/bundle/dmg/悟鸣文件保险箱_0.2.0_aarch64.dmg`（`3.98 MiB`）
+  - Windows x64 NSIS：`src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/悟鸣文件保险箱_0.2.0_x64-setup.exe`（`2.35 MiB`）
 
 ---
 
-## 三、界面与主题视觉验证截图
+## 三、视觉验证截图（2× Retina）
 
-### 1. 默认暗夜枪灰（`DARK`）锁定态 — 主界面无静音图标
-![DARK 锁定态](screenshots/01-dark-locked.png)
+### 1. 首次启动引导
+![首次启动引导](screenshots/01-onboarding.png)
 
-### 2. 3D 装甲门开启态 — 金库内胆 100% 无遮挡
-![DARK 开启态](screenshots/02-dark-open.png)
+### 2. 默认「银行金库」造型（锁定态，无静音图标）
+![银行金库造型](screenshots/02-style-bank.png)
 
-### 3. 设置面板 — 5 套主题 + 拟真音效开关/音量/试听 + 安全策略
-![设置面板](screenshots/03-settings-themes-audio.png)
+### 3. 忘记密码 · 自定义密保恢复
+![自定义密保恢复](screenshots/03-recovery.png)
 
-### 4. 其余 4 套主题实测对比
-| `RETRO` 博朗米白 | `BRASS` 复古黄铜 |
+### 4. 3D 装甲门开启态 — 原路径清晰显示且门板无遮挡
+![开锁内胆与原路径](screenshots/04-open-original-path.png)
+
+### 5. 系统设置 — 5 款结构造型 + 移入/原路还原 + 自定义密保编辑
+![系统设置](screenshots/05-settings.png)
+
+### 6. 其余 4 款结构造型对比
+| 工业极简款 | 博朗复古款 |
 | --- | --- |
-| ![RETRO](screenshots/04-theme-retro.png) | ![BRASS](screenshots/05-theme-brass.png) |
+| ![工业极简](screenshots/06-style-industrial.png) | ![博朗复古](screenshots/07-style-braun.png) |
 
-| `TITAN` 原色钛银 | `STEALTH` 战术曜黑 |
+| 古董黄铜款 | 赛博装甲款 |
 | --- | --- |
-| ![TITAN](screenshots/06-theme-titanium.png) | ![STEALTH](screenshots/07-theme-stealth.png) |
-
----
-
-## 四、视觉复查中发现并已修复的问题
-1. **3D 开门视角遮挡**：初版 `perspective-origin` 居中导致钢门在 `-98°` 时遮挡内胆左侧，已改为 `perspective-origin: 0% 50%` + `rotateY(-102deg)`，开门后内胆完全无遮挡。
-2. **浅色主题暗槽对比度**：优化 `RETRO` 与 `TITAN` 主题下 `night-drop` 金属翻盖渐变及文字颜色，确保标签清晰可读。
-3. **文件列表标签换行**：为 `.v-item-sub`、`.cipher-pill`、`.drop-pill` 增加 `white-space: nowrap; flex-shrink: 0;` 避免徽章竖排断行。
-4. **防浏览器翻译插件干扰**：`index.html` 添加 `translate="no" class="notranslate"`。
+| ![古董黄铜](screenshots/08-style-antique.png) | ![赛博装甲](screenshots/09-style-cyber.png) |
