@@ -498,15 +498,9 @@ let dialRotationDeg = 0;
 let lastDialDir = 0;
 let entered: number[] = [];
 let isBusy = false;
-let dwellTimer: number | null = null;
-let dwellRaf: number | null = null;
-let dwellStart = 0;
 let autoLockTimer: number | null = null;
 let autoLockRemaining = 0;
 let toastTimer: number | null = null;
-
-const DWELL_MS = 850;
-const ARC_CIRC = 2 * Math.PI * 45;
 
 function showToast(msg: string) {
   el.miniToast.textContent = msg;
@@ -821,25 +815,6 @@ function renderChamber() {
 /* =========================================================
    DIAL, UNLOCK, LOCK, AUTO-LOCK
    ========================================================= */
-function clearDwell() {
-  if (dwellTimer) clearTimeout(dwellTimer);
-  if (dwellRaf) cancelAnimationFrame(dwellRaf);
-  dwellTimer = null;
-  dwellRaf = null;
-  el.dwellArc.style.strokeDashoffset = String(ARC_CIRC);
-}
-function scheduleDwell() {
-  clearDwell();
-  if (status.is_open || isBusy) return;
-  dwellStart = performance.now();
-  const frame = (now: number) => {
-    const p = Math.min(1, (now - dwellStart) / DWELL_MS);
-    el.dwellArc.style.strokeDashoffset = String(ARC_CIRC * (1 - p));
-    if (p < 1 && dwellTimer) dwellRaf = requestAnimationFrame(frame);
-  };
-  dwellRaf = requestAnimationFrame(frame);
-  dwellTimer = window.setTimeout(() => { clearDwell(); void commitCurrentDigit(); }, DWELL_MS);
-}
 function applyDialVisual(autoEase = false) {
   el.dialRotor.classList.toggle("is-auto", autoEase);
   el.dialRotor.style.transform = `rotate(${dialRotationDeg}deg)`;
@@ -857,8 +832,9 @@ function stepDial(delta: number, autoMode = false) {
   applyDialVisual(autoMode);
   audio.playDialTick(dialValue % 5 === 0, dirChanged);
   if (!autoMode) {
-    el.dialSub.textContent = `停顿确认 #${entered.length + 1}`;
-    scheduleDwell();
+    el.dialSub.textContent = draggingDial
+      ? `松手选定 #${entered.length + 1}`
+      : `按压确认 #${entered.length + 1}`;
   }
 }
 
@@ -889,7 +865,6 @@ function animateDoorOpen(isDecoy: boolean, ingestedDrops: number) {
 
 async function commitCurrentDigit() {
   if (status.is_open || isBusy || entered.length >= 3) return;
-  clearDwell();
   entered.push(dialValue);
   audio.playTumblerEngage(entered.length - 1);
   updateTumblerUi();
@@ -929,7 +904,6 @@ async function commitCurrentDigit() {
 async function slamCloseVault() {
   if (!status.is_open && entered.length === 0) return;
   stopAutoLock();
-  clearDwell();
   isBusy = true;
   el.vaultDoor.classList.add("is-closing");
   el.vaultDoor.classList.remove("is-open");
@@ -1037,6 +1011,7 @@ el.dialAssembly.addEventListener("wheel", (e) => {
 }, { passive: false });
 
 let draggingDial = false;
+let dragMovedTicks = 0;
 let lastAngle = 0;
 let dragAccum = 0;
 const ptrAngle = (ev: PointerEvent) => {
@@ -1045,23 +1020,62 @@ const ptrAngle = (ev: PointerEvent) => {
 };
 el.dialAssembly.addEventListener("pointerdown", (e) => {
   if ((e.target as HTMLElement).closest("#dialConfirmBtn") || status.is_open || isBusy) return;
-  draggingDial = true; lastAngle = ptrAngle(e); dragAccum = 0;
-  el.dialAssembly.setPointerCapture(e.pointerId); el.dialAssembly.focus();
+  draggingDial = true;
+  dragMovedTicks = 0;
+  lastAngle = ptrAngle(e);
+  dragAccum = 0;
+  el.dialRotor.classList.add("is-dragging");
+  el.dialSub.textContent = `松手选定 #${entered.length + 1}`;
+  el.dialAssembly.setPointerCapture(e.pointerId);
+  el.dialAssembly.focus();
 });
 el.dialAssembly.addEventListener("pointermove", (e) => {
   if (!draggingDial) return;
-  const cur = ptrAngle(e); let diff = cur - lastAngle;
-  if (diff > 180) diff -= 360; if (diff < -180) diff += 360;
-  lastAngle = cur; dragAccum += diff;
-  if (Math.abs(dragAccum) >= 3.6) { const t = Math.trunc(dragAccum / 3.6); dragAccum -= t * 3.6; stepDial(-t); }
+  const cur = ptrAngle(e);
+  let diff = cur - lastAngle;
+  if (diff > 180) diff -= 360;
+  if (diff < -180) diff += 360;
+  lastAngle = cur;
+  dragAccum += diff;
+  if (Math.abs(dragAccum) >= 3.6) {
+    const t = Math.trunc(dragAccum / 3.6);
+    dragAccum -= t * 3.6;
+    dragMovedTicks += Math.abs(t);
+    stepDial(-t, false);
+  }
 });
-el.dialAssembly.addEventListener("pointerup", () => { draggingDial = false; });
-el.dialAssembly.addEventListener("pointercancel", () => { draggingDial = false; });
+el.dialAssembly.addEventListener("pointerup", () => {
+  if (!draggingDial) return;
+  const moved = dragMovedTicks > 0;
+  draggingDial = false;
+  dragMovedTicks = 0;
+  el.dialRotor.classList.remove("is-dragging");
+  if (moved) {
+    void commitCurrentDigit();
+  } else {
+    el.dialSub.textContent = "按压确认";
+  }
+});
+el.dialAssembly.addEventListener("pointercancel", () => {
+  draggingDial = false;
+  dragMovedTicks = 0;
+  el.dialRotor.classList.remove("is-dragging");
+  if (!status.is_open && !isBusy) el.dialSub.textContent = "按压确认";
+});
 el.dialConfirmBtn.addEventListener("click", (e) => { e.stopPropagation(); void commitCurrentDigit(); });
 el.dialAssembly.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); stepDial(1); }
   else if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); stepDial(-1); }
   else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); void commitCurrentDigit(); }
+  else if (e.key === "Backspace" || e.key === "Escape") {
+    if (!status.is_open && !isBusy && entered.length > 0) {
+      e.preventDefault();
+      entered = [];
+      updateTumblerUi();
+      el.dialSub.textContent = "按压确认";
+      setOledMsg("● LOCKED · 已清空输入，请重新拨盘");
+    }
+  }
 });
 
 window.addEventListener("keydown", (e) => {
@@ -1331,4 +1345,6 @@ void boot();
     await commitCurrentDigit();
   },
   slamLock: () => slamCloseVault(),
+  getEntered: () => [...entered],
+  getDialValue: () => dialValue,
 };

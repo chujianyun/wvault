@@ -541,6 +541,7 @@ html[data-style="cyber"] .vault-bay, html[data-style="cyber"] .vault-door, html[
 }
 .dial-assembly:active { cursor: grabbing; }
 .dial-rotor { position: absolute; inset: 0; transform: rotate(0deg); transition: transform 0.08s linear; will-change: transform; }
+.dial-rotor.is-dragging { transition: none; }
 .dial-rotor.is-auto { transition: transform 0.14s var(--ease-mech); }
 .dial-svg { width: 100%; height: 100%; display: block; }
 .dial-pointer {
