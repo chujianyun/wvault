@@ -15,12 +15,15 @@ jobs:
       matrix:
         include:
           - platform: macos-latest
+            target: aarch64-apple-darwin
             args: --target aarch64-apple-darwin
             artifact: wvault-macos-arm64
-          - platform: macos-latest
+          - platform: macos-15-intel
+            target: x86_64-apple-darwin
             args: --target x86_64-apple-darwin
             artifact: wvault-macos-x64
           - platform: windows-latest
+            target: x86_64-pc-windows-msvc
             args: --target x86_64-pc-windows-msvc
             artifact: wvault-windows-x64
 
@@ -43,7 +46,7 @@ jobs:
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.platform == 'windows-latest' && 'x86_64-pc-windows-msvc' || 'aarch64-apple-darwin,x86_64-apple-darwin' }}
+          targets: ${{ matrix.target }}
 
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile || pnpm install

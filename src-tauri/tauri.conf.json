@@ -44,9 +44,13 @@
       "minimumSystemVersion": "11.0"
     },
     "windows": {
+      "wix": {
+        "language": "zh-CN"
+      },
       "nsis": {
         "installerIcon": "icons/icon.ico",
-        "uninstallerIcon": "icons/icon.ico"
+        "uninstallerIcon": "icons/icon.ico",
+        "languages": ["SimpChinese"]
       }
     }
   }
