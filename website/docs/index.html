@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN" translate="no" class="notranslate">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>使用文档 · 悟鸣文件保险箱</title>
+    <meta
+      name="description"
+      content="悟鸣文件保险箱使用文档：快速开始、原位还原机制、自定义找回问答、5 款外观与隐蔽静音入口，以及离线加密原理。"
+    />
+    <link rel="canonical" href="https://vault.wumingai.xyz/docs/" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafafa" />
+    <script>
+      (() => {
+        let mode = "system";
+        try { mode = localStorage.getItem("theme") || "system"; } catch {}
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+          const resolved = mode === "system" ? (mq.matches ? "dark" : "light") : mode;
+          document.documentElement.dataset.theme = resolved;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.content = resolved === "dark" ? "#0b0b0c" : "#fafafa";
+        };
+        mq.addEventListener("change", () => { if (mode === "system") apply(); });
+        window.setThemeMode = (next) => {
+          mode = next;
+          try { if (next === "system") localStorage.removeItem("theme"); else localStorage.setItem("theme", next); } catch {}
+          apply();
+        };
+        window.getThemeMode = () => mode;
+        apply();
+      })();
+    </script>
+    <link rel="icon" type="image/png" href="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-icon.png" />
+    <link rel="stylesheet" href="/styles.css?v=20261222-2" />
+    <link rel="stylesheet" href="/docs.css?v=20261222-1" />
+  </head>
+  <body>
+    <nav class="site-nav-bar" id="nav">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="返回悟鸣文件保险箱首页">
+          <img
+            class="brand-icon"
+            src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-icon.png"
+            alt=""
+            width="24"
+            height="24"
+          />
+          <span>悟鸣文件保险箱</span>
+          <span class="brand-sep" aria-hidden="true">|</span>
+          <span class="brand-sub">文档</span>
+        </a>
+
+        <div class="links" id="nav-links" aria-label="主导航">
+          <a href="/">首页</a>
+          <a href="/docs/" class="is-active" aria-current="page">文档</a>
+          <a href="/releases/">版本发布</a>
+          <a href="/#downloads">下载客户端</a>
+          <a href="/#contact">联系我</a>
+        </div>
+
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" data-mode="system" aria-label="切换浅色/深色主题">
+          <svg class="i-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
+          <svg class="i-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+          <svg class="i-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" /></svg>
+        </button>
+
+        <a class="btn small dl" href="/#downloads">
+          下载 <span class="nav-ver" id="nav-version" data-release="version">v0.2.2</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="doc-shell wrap">
+      <aside class="doc-sidebar" id="doc-sidebar" aria-label="文档目录">
+        <div class="doc-sidebar-section">
+          <p class="doc-sidebar-title">使用指南</p>
+          <ul class="doc-sub-list">
+            <li><a href="#quick-start">快速开始</a></li>
+            <li><a href="#deposit-restore">存入与原位还原</a></li>
+            <li><a href="#recovery">自定义找回问答</a></li>
+            <li><a href="#styles-audio">外观与隐蔽静音</a></li>
+            <li><a href="#security">离线加密与伪装夹层</a></li>
+            <li><a href="#install">系统首次打开提示</a></li>
+          </ul>
+        </div>
+      </aside>
+
+      <article class="doc-main">
+        <h1>悟鸣文件保险箱 · 使用文档</h1>
+        <p class="doc-lead">
+          纯本地离线的机械密码文件保险箱，支持 macOS（Apple Silicon）与 Windows（x64）。当前版本 <strong data-release="version">v0.2.2</strong>。
+        </p>
+
+        <h2 id="quick-start">快速开始</h2>
+        <ol>
+          <li>前往 <a href="/#downloads">官网下载区</a> 或 <a href="https://github.com/chujianyun/wvault/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 安装对应系统版本。</li>
+          <li>首次打开按提示设置 <strong>3 组初始机械密码（00–99）</strong>，并自由输入只有你自己知道的<strong>恢复问题与答案</strong>。</li>
+          <li>完成后即可将文件或文件夹直接拖进保险箱窗口，松手即加密。</li>
+          <li>解锁时拖动转盘至目标数字并<strong>松手确认</strong>，三组密码全部对齐后点击把手即可开柜。</li>
+        </ol>
+
+        <h2 id="deposit-restore">存入与原位还原</h2>
+        <ul>
+          <li><strong>默认移入保护</strong>：拖入文件后会先完成加密写入与 <code>sync_all()</code> 落盘校验，确认无误后再移除原始明文文件。如希望保留原件，可在「设置」中切换为「仅复制」。</li>
+          <li><strong>默认原位还原</strong>：保险箱会加密记录每个条目存入时的原始路径。开柜后点击取出，默认精准还原回原位置；若原文件夹已被删除，软件会自动重建目录。</li>
+          <li><strong>防覆盖与文件夹保护</strong>：目标位置若存在同名文件，会自动重命名避让；拖入的文件夹会在加密归档后安全解压还原。</li>
+          <li><strong>锁闭投递（Night Drop）</strong>：即使保险箱处于锁定状态，依然可以直接拖入文件，通过 <code>X25519</code> 零知识加密直接投递进柜。</li>
+        </ul>
+
+        <h2 id="recovery">自定义找回问答</h2>
+        <p>
+          保险箱支持自由自定义恢复问题与答案（忽略首尾空格与英文大小写）。恢复答案通过独立的 <code>Argon2id</code> 派生密钥（KEK）包裹同一份数据加密密钥（DEK），因此：
+        </p>
+        <ul>
+          <li>磁盘上不保存任何明文密码或明文答案。</li>
+          <li>忘记机械密码时，答对问题即可重设新密码，已存入的文件 <strong>100% 保留不丢失</strong>。</li>
+          <li>若同时忘记机械密码与恢复答案，因纯离线设计无后门，无法恢复数据。</li>
+        </ul>
+
+        <h2 id="styles-audio">外观与隐蔽静音</h2>
+        <p>内置 5 款结构各异的硬件外观，可在右上角「设置」中随时切换：</p>
+        <ul>
+          <li><strong>银行经典</strong>（默认）：铸铁铆钉与厚重三组机械拨盘</li>
+          <li><strong>工业重装</strong>：警示斜纹与加固钢板护角</li>
+          <li><strong>博朗极简</strong>：浅灰极简工业风与精密刻度旋钮</li>
+          <li><strong>古董黄铜</strong>：复古雕花铭牌与黄铜金属转轮</li>
+          <li><strong>暗影赛博</strong>：碳纤哑光机身与战术状态灯</li>
+        </ul>
+        <p>静音入口保持隐蔽，支持 4 种方式随时切换声音：</p>
+        <ol>
+          <li>点击保险箱顶盖的扬声器/散热孔</li>
+          <li>按下键盘 <code>M</code> 键</li>
+          <li>右键/点击系统托盘图标选择静音</li>
+          <li>进入「设置」面板关闭机械音效</li>
+        </ol>
+
+        <h2 id="security">离线加密与伪装夹层</h2>
+        <ul>
+          <li><strong>密钥派生</strong>：<code>Argon2id</code> 抗暴力破解内存硬函数</li>
+          <li><strong>对称加密</strong>：<code>AES-256-GCM</code> 认证加密，防篡改</li>
+          <li><strong>非对称投递</strong>：<code>X25519</code> 锁闭态零知识投递</li>
+          <li><strong>伪装夹层</strong>：输入默认伪装码 <code>00-00-00</code> 可打开独立空/伪装夹层，不影响真实金库数据</li>
+          <li><strong>零联网</strong>：桌面端不发送任何遥测、不上传任何文件或密码</li>
+        </ul>
+
+        <h2 id="install">系统首次打开提示</h2>
+        <p><strong>macOS</strong>：若提示「无法验证开发者」或「已损坏」，拖入「应用程序」目录后在终端执行：</p>
+        <pre><code>xattr -cr "/Applications/悟鸣文件保险箱.app"</code></pre>
+        <p><strong>Windows</strong>：若出现 SmartScreen 蓝色保护弹窗，点击「更多信息」→「仍要运行」即可完成安装。</p>
+      </article>
+    </div>
+
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <a href="/">首页</a>
+          <a href="/releases/">版本发布</a>
+          <a href="/#downloads">下载客户端</a>
+          <a href="/#contact">联系我</a>
+          <a href="https://github.com/chujianyun/wvault" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+        <div class="legal">
+          <span>悟鸣文件保险箱</span>
+          <span>纯离线加密，文件只留在你自己的电脑里</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="/app.js?v=20261222-1" defer></script>
+  </body>
+</html>

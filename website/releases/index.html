@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN" translate="no" class="notranslate">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>版本发布 · 悟鸣文件保险箱</title>
+    <meta
+      name="description"
+      content="悟鸣文件保险箱历史版本发布记录与更新日志，包含安装包下载与 SHA-256 校验。"
+    />
+    <link rel="canonical" href="https://vault.wumingai.xyz/releases/" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafafa" />
+    <script>
+      (() => {
+        let mode = "system";
+        try { mode = localStorage.getItem("theme") || "system"; } catch {}
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+          const resolved = mode === "system" ? (mq.matches ? "dark" : "light") : mode;
+          document.documentElement.dataset.theme = resolved;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.content = resolved === "dark" ? "#0b0b0c" : "#fafafa";
+        };
+        mq.addEventListener("change", () => { if (mode === "system") apply(); });
+        window.setThemeMode = (next) => {
+          mode = next;
+          try { if (next === "system") localStorage.removeItem("theme"); else localStorage.setItem("theme", next); } catch {}
+          apply();
+        };
+        window.getThemeMode = () => mode;
+        apply();
+      })();
+    </script>
+    <link rel="icon" type="image/png" href="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-icon.png" />
+    <link rel="stylesheet" href="/styles.css?v=20261222-2" />
+    <link rel="stylesheet" href="/docs.css?v=20261222-1" />
+  </head>
+  <body>
+    <nav class="site-nav-bar" id="nav">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="返回悟鸣文件保险箱首页">
+          <img
+            class="brand-icon"
+            src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-icon.png"
+            alt=""
+            width="24"
+            height="24"
+          />
+          <span>悟鸣文件保险箱</span>
+          <span class="brand-sep" aria-hidden="true">|</span>
+          <span class="brand-sub">版本发布</span>
+        </a>
+
+        <div class="links" id="nav-links" aria-label="主导航">
+          <a href="/">首页</a>
+          <a href="/docs/">文档</a>
+          <a href="/releases/" class="is-active" aria-current="page">版本发布</a>
+          <a href="/#downloads">下载客户端</a>
+          <a href="/#contact">联系我</a>
+        </div>
+
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" data-mode="system" aria-label="切换浅色/深色主题">
+          <svg class="i-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
+          <svg class="i-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+          <svg class="i-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" /></svg>
+        </button>
+
+        <a class="btn small dl" href="/#downloads">
+          下载 <span class="nav-ver" id="nav-version" data-release="version">v0.2.2</span>
+        </a>
+      </div>
+    </nav>
+
+    <main class="wrap" style="max-width: 860px; padding: 48px 24px 84px;">
+      <p class="eyebrow">版本发布</p>
+      <h1 style="margin: 8px 0 12px;">更新日志</h1>
+      <p class="sub" style="margin-bottom: 24px;">
+        所有安装包均托管于阿里云 OSS，同时归档至 <a class="inline-link" href="https://github.com/chujianyun/wvault/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>。
+      </p>
+
+      <div id="latest-release-downloads" class="release-dl-row" style="margin-bottom: 36px;"></div>
+
+      <article id="v0.2.2" class="release-entry" style="border-top: 1px solid var(--line); padding: 28px 0;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <h2 style="margin: 0;">v0.2.2 <span class="badge-rec" style="margin-left: 8px; vertical-align: middle;">最新</span></h2>
+          <span style="color: var(--ink3); font-size: 14px;">2026-12-22</span>
+        </div>
+        <ul>
+          <li>修复机械拨盘拖拽旋转时提前自动锁定的问题：改为 1:1 实时跟手旋转，仅在松手瞬间确认锁定数字。</li>
+          <li>正式发布 macOS（Apple Silicon）DMG 与 Windows（x64）NSIS 安装包至 OSS 与 GitHub Releases。</li>
+        </ul>
+      </article>
+
+      <article id="v0.2.1" class="release-entry" style="border-top: 1px solid var(--line); padding: 28px 0;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <h2 style="margin: 0;">v0.2.1</h2>
+          <span style="color: var(--ink3); font-size: 14px;">2026-12-21</span>
+        </div>
+        <ul>
+          <li>优化首次初始化与主界面字号可读性，调整窗口尺寸至 <code>526 × 636</code> 提升观感。</li>
+        </ul>
+      </article>
+
+      <article id="v0.2.0" class="release-entry" style="border-top: 1px solid var(--line); padding: 28px 0;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <h2 style="margin: 0;">v0.2.0</h2>
+          <span style="color: var(--ink3); font-size: 14px;">2026-12-21</span>
+        </div>
+        <ul>
+          <li>新增自由自定义密码恢复问题与答案（独立 Argon2id KEK 包裹 DEK，重置密码不丢文件）。</li>
+          <li>升级 5 款结构各异的经典保险箱硬件外观：银行经典、工业重装、博朗极简、古董黄铜、暗影赛博。</li>
+          <li>默认开启「移入保护」与「原位还原」，存入先加密落盘 <code>sync_all()</code> 再移除源文件。</li>
+        </ul>
+      </article>
+
+      <article id="v0.1.0" class="release-entry" style="border-top: 1px solid var(--line); padding: 28px 0;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <h2 style="margin: 0;">v0.1.0</h2>
+          <span style="color: var(--ink3); font-size: 14px;">2026-12-21</span>
+        </div>
+        <ul>
+          <li>首个可运行跨平台版本（macOS / Windows）：纯离线 Argon2id + AES-256-GCM 加密、X25519 锁闭投递、伪装夹层与逼真机械音效。</li>
+        </ul>
+      </article>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <a href="/">首页</a>
+          <a href="/docs/">使用文档</a>
+          <a href="/#downloads">下载客户端</a>
+          <a href="/#contact">联系我</a>
+          <a href="https://github.com/chujianyun/wvault" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+        <div class="legal">
+          <span>悟鸣文件保险箱</span>
+          <span>纯离线加密，文件只留在你自己的电脑里</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="/app.js?v=20261222-1" defer></script>
+  </body>
+</html>

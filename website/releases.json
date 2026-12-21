@@ -1,0 +1,29 @@
+{
+  "version": "0.2.2",
+  "releasedAt": "2026-12-22",
+  "releaseUrl": "https://vault.wumingai.xyz/releases/#v0.2.2",
+  "artifacts": [
+    {
+      "id": "macos-arm64",
+      "label": "macOS (Apple Silicon)",
+      "subtitle": "适用于 M1 / M2 / M3 / M4 芯片 Mac",
+      "format": "DMG",
+      "filename": "wvault_0.2.2_macos-arm64.dmg",
+      "url": "https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.2_macos-arm64.dmg",
+      "sizeBytes": 4177764,
+      "sizeText": "3.98 MB",
+      "sha256": "ea8cfb7156f03696c113baa0ff9082b480191dd1b4ba21c7de053465b545e603"
+    },
+    {
+      "id": "windows-x64",
+      "label": "Windows 64 位 (x64)",
+      "subtitle": "适用于主流 Intel / AMD 处理器 PC",
+      "format": "EXE 安装包",
+      "filename": "wvault_0.2.2_windows-x64-setup.exe",
+      "url": "https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.2_windows-x64-setup.exe",
+      "sizeBytes": 2462944,
+      "sizeText": "2.35 MB",
+      "sha256": "38077cd377b0a6dcb59d39469a787b0ff7998eaea5a5786114b3b4773515c716"
+    }
+  ]
+}

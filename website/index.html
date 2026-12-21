@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="zh-CN" translate="no" class="notranslate">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>悟鸣文件保险箱 — 本地机械密码文件保险箱</title>
+    <meta
+      name="description"
+      content="把私密文件直接拖进桌面机械密码保险箱，纯离线 Argon2id + AES-256-GCM 加密收柜并自动移出原位；开柜取出默认精准还原回原始位置。支持 macOS 与 Windows。"
+    />
+    <link rel="canonical" href="https://vault.wumingai.xyz/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="悟鸣文件保险箱 — 本地机械密码文件保险箱" />
+    <meta
+      property="og:description"
+      content="纯离线 Argon2id + AES-256-GCM 加密收柜，开柜一键还原原路径。内置 5 款经典硬件外观与逼真机械音效，支持 macOS 与 Windows。"
+    />
+    <meta property="og:image" content="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-style-bank.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "悟鸣文件保险箱",
+            "applicationCategory": "SecurityApplication",
+            "operatingSystem": "macOS, Windows",
+            "softwareVersion": "0.2.2",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "CNY"
+            },
+            "url": "https://vault.wumingai.xyz/",
+            "downloadUrl": "https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.2_macos-arm64.dmg"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "文件会上传到云端吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "不会。悟鸣文件保险箱全程纯离线本机运行，密码派生、文件加密、解密还原与恢复问答校验均在你的电脑本地完成，不会联网上传任何文件或密码。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "忘记密码怎么办？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "首次启动时你可以自由设置专属恢复问题与答案。忘记密码时，答对问题即可重设新密码，保险箱内已加密的文件 100% 保留不丢失。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "拖入后原文件去哪了？取出时会放回哪里？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "默认采用移入保护模式：文件加密落盘并完成 fsync 校验后，原始明文文件自动移除。开柜取出时默认精准还原回原始位置（目录被删会自动重建），也可在设置中改为每次重新选择目录。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafafa" />
+    <script>
+      (() => {
+        let mode = "system";
+        try {
+          mode = localStorage.getItem("theme") || "system";
+        } catch {}
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const titles = {
+          system: "主题：跟随系统",
+          light: "主题：浅色",
+          dark: "主题：深色",
+        };
+        const apply = () => {
+          const resolved = mode === "system" ? (mq.matches ? "dark" : "light") : mode;
+          document.documentElement.dataset.theme = resolved;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.content = resolved === "dark" ? "#0b0b0c" : "#fafafa";
+          document.querySelectorAll("button.theme-toggle").forEach((btn) => {
+            btn.dataset.mode = mode;
+            btn.title = titles[mode] || titles.system;
+            btn.setAttribute("aria-label", titles[mode] || titles.system);
+          });
+        };
+        mq.addEventListener("change", () => {
+          if (mode === "system") apply();
+        });
+        window.setThemeMode = (next) => {
+          mode = next;
+          try {
+            if (next === "system") localStorage.removeItem("theme");
+            else localStorage.setItem("theme", next);
+          } catch {}
+          apply();
+        };
+        window.getThemeMode = () => mode;
+        apply();
+      })();
+    </script>
+    <link rel="icon" type="image/png" href="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-icon.png" />
+    <link rel="stylesheet" href="./styles.css?v=20261222-2" />
+  </head>
+  <body>
+    <nav class="site-nav-bar" id="nav">
+      <div class="wrap">
+        <a class="brand" href="#top" aria-label="悟鸣文件保险箱首页">
+          <img
+            class="brand-icon"
+            src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-icon.png"
+            alt=""
+            width="24"
+            height="24"
+          />
+          <span>悟鸣文件保险箱</span>
+        </a>
+
+        <div class="links" id="nav-links" aria-label="主导航">
+          <a href="#preview">界面预览</a>
+          <a href="#workflow">工作方式</a>
+          <a href="/docs/">文档</a>
+          <a href="/releases/">版本发布</a>
+          <a href="#contact">联系我</a>
+          <a
+            class="in-menu"
+            href="https://github.com/chujianyun/wvault"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub 仓库
+          </a>
+        </div>
+
+        <a
+          class="icon-btn gh"
+          href="https://github.com/chujianyun/wvault"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="GitHub 仓库"
+          aria-label="访问 GitHub 仓库"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+            />
+          </svg>
+        </a>
+
+        <button
+          type="button"
+          class="icon-btn theme-toggle"
+          id="theme-toggle"
+          data-mode="system"
+          title="主题：跟随系统"
+          aria-label="切换浅色/深色主题"
+        >
+          <svg class="i-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="12" rx="2" />
+            <path d="M8 20h8M12 16v4" />
+          </svg>
+          <svg class="i-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="i-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+          </svg>
+        </button>
+
+        <a class="btn small ghost" href="https://training.wumingai.xyz" target="_blank" rel="noopener noreferrer">悟鸣官网</a>
+        <a class="btn small dl" href="#downloads">
+          下载 <span class="nav-ver" id="nav-version" data-release="version">v0.2.2</span>
+        </a>
+
+        <button
+          type="button"
+          class="icon-btn menu"
+          id="nav-menu-btn"
+          aria-expanded="false"
+          aria-controls="nav-links"
+          aria-label="打开导航菜单"
+        >
+          <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <main class="wrap" id="top">
+      <header class="hero">
+        <div class="hero-copy">
+          <h1>
+            私密文件锁进本机，<br /><span>机械手感真实如初。</span>
+          </h1>
+          <p class="lede">
+            把重要文件或文件夹直接拖入桌面保险箱，纯离线 <code>AES-256-GCM</code> + <code>Argon2id</code>
+            加密保存并自动移出原位；开柜取出时默认<span class="sheen">精准还原回原路径</span>。支持 macOS 与 Windows。
+          </p>
+          <div class="cta">
+            <a class="btn" id="primary-download-btn" href="#downloads">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" />
+              </svg>
+              <span id="primary-download-label">下载桌面客户端</span>
+            </a>
+            <a
+              class="btn ghost"
+              href="https://github.com/chujianyun/wvault"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  clip-rule="evenodd"
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+                />
+              </svg>
+              <span>GitHub</span>
+            </a>
+            <button type="button" class="btn ghost" data-open-contact>
+              <span>联系我</span>
+            </button>
+          </div>
+          <p class="meta" id="detected-env-hint">
+            支持 macOS（Apple Silicon）与 Windows（x64）· 纯离线加密不上传 ·
+            <a href="#downloads">查看全部版本</a>
+          </p>
+        </div>
+
+        <div class="vault-stage" aria-label="交互式保险箱外观预览">
+          <div class="stage-bar">
+            <span class="stage-filename" id="vault-stage-caption">银行经典 · 铸铁铆钉与三组机械密码盘</span>
+            <span class="stage-meta" id="vault-stage-badge">AES-256-GCM</span>
+          </div>
+          <div class="vault-stage-viewport">
+            <button
+              type="button"
+              class="vault-stage-trigger"
+              data-lightbox-trigger
+              aria-label="放大查看当前保险箱外观高清截图"
+            >
+              <img
+                id="vault-stage-img"
+                class="vault-stage-img"
+                src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-style-bank.png"
+                alt="悟鸣文件保险箱 · 银行经典外观截图"
+                width="432"
+                height="590"
+                loading="eager"
+              />
+            </button>
+          </div>
+          <div class="vault-style-pills" role="tablist" aria-label="切换保险箱硬件外观">
+            <button
+              type="button"
+              class="vault-pill is-active"
+              role="tab"
+              aria-selected="true"
+              data-vault-style="bank"
+              data-src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-style-bank.png"
+              data-alt="悟鸣文件保险箱 · 银行经典外观截图"
+              data-caption="银行经典 · 铸铁铆钉与三组机械密码盘"
+              data-badge="默认外观"
+            >
+              银行经典
+            </button>
+            <button
+              type="button"
+              class="vault-pill"
+              role="tab"
+              aria-selected="false"
+              data-vault-style="industrial"
+              data-src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-style-industrial.png"
+              data-alt="悟鸣文件保险箱 · 工业重装外观截图"
+              data-caption="工业重装 · 警示斜纹与加固钢板护角"
+              data-badge="重装结构"
+            >
+              工业重装
+            </button>
+            <button
+              type="button"
+              class="vault-pill"
+              role="tab"
+              aria-selected="false"
+              data-vault-style="braun"
+              data-src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-style-braun.png"
+              data-alt="悟鸣文件保险箱 · 博朗极简外观截图"
+              data-caption="博朗极简 · 冷静灰白与精密刻度旋钮"
+              data-badge="极简设计"
+            >
+              博朗极简
+            </button>
+            <button
+              type="button"
+              class="vault-pill"
+              role="tab"
+              aria-selected="false"
+              data-vault-style="antique"
+              data-src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-style-antique.png"
+              data-alt="悟鸣文件保险箱 · 古董黄铜外观截图"
+              data-caption="古董黄铜 · 雕花铭牌与黄铜转轮质感"
+              data-badge="复古黄铜"
+            >
+              古董黄铜
+            </button>
+            <button
+              type="button"
+              class="vault-pill"
+              role="tab"
+              aria-selected="false"
+              data-vault-style="cyber"
+              data-src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-style-cyber.png"
+              data-alt="悟鸣文件保险箱 · 暗影赛博外观截图"
+              data-caption="暗影赛博 · 碳纤哑光与低饱和战术指示灯"
+              data-badge="赛博机能"
+            >
+              暗影赛博
+            </button>
+            <button
+              type="button"
+              class="vault-pill"
+              role="tab"
+              aria-selected="false"
+              data-vault-style="open"
+              data-src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-open-vault.png"
+              data-alt="悟鸣文件保险箱 · 开柜与原位还原截图"
+              data-caption="开柜仓内 · 显示原始路径并一键精准还原"
+              data-badge="已解锁"
+            >
+              开柜仓内
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="formats-strip" aria-label="核心安全与体验特性">
+        <p>本地纯离线加密 · 文件不上传</p>
+        <div class="chips">
+          <span class="chip"><b>加密算法</b> <i>AES-256-GCM</i></span>
+          <span class="chip"><b>密钥派生</b> <i>Argon2id</i></span>
+          <span class="chip"><b>锁闭投递</b> <i>X25519</i></span>
+          <span class="chip"><b>外观样式</b> <i>5 款硬件结构</i></span>
+          <span class="chip"><b>声学反馈</b> <i>真实机械音效</i></span>
+          <span class="chip"><b>还原机制</b> <i>默认原位还原</i></span>
+          <span class="chip"><b>忘密恢复</b> <i>自定义问答</i></span>
+          <span class="chip"><b>伪装夹层</b> <i>00-00-00</i></span>
+          <span class="chip"><b>跨平台</b> <i>macOS &amp; Windows</i></span>
+        </div>
+      </div>
+
+      <section id="preview">
+        <p class="eyebrow">界面预览</p>
+        <h2>像转动真保险箱一样，保护你的每一份文件。</h2>
+        <p class="sub">
+          没有繁杂的菜单和面板。拖动机械转盘时 1:1 实时跟手，仅松手瞬间锁定数字并响起齿轮啮合声；开柜即可查看每个文件的原始路径并一键还原。
+        </p>
+
+        <div class="vault-preview-tabs" role="tablist" aria-label="切换软件界面截图">
+          <button
+            type="button"
+            class="vault-pill is-active"
+            role="tab"
+            aria-selected="true"
+            data-preview-tab="open"
+            data-src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-open-vault.png"
+            data-alt="悟鸣文件保险箱开柜状态截图：显示文件清单与原始路径，支持一键还原到原位置"
+            data-caption="开柜仓内：每个文件与文件夹都记录存入时的原始位置，点击取出默认精准还原回原处（原目录被删除也会自动重建）。"
+          >
+            开柜原位还原
+          </button>
+          <button
+            type="button"
+            class="vault-pill"
+            role="tab"
+            aria-selected="false"
+            data-preview-tab="onboarding"
+            data-src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-onboarding.png"
+            data-alt="悟鸣文件保险箱首次初始化截图：设置初始三组密码与自由自定义恢复问题和答案"
+            data-caption="首次初始化：设定 3 组机械密码与完全自定义的恢复问题和答案，答案经独立 Argon2id 加密，不存明文。"
+          >
+            首次初始化
+          </button>
+          <button
+            type="button"
+            class="vault-pill"
+            role="tab"
+            aria-selected="false"
+            data-preview-tab="recovery"
+            data-src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-recovery.png"
+            data-alt="悟鸣文件保险箱忘记密码恢复截图：回答自定义问题即可重置新密码并保留全部文件"
+            data-caption="忘记密码恢复：答对自定义恢复问题即可重设新密码，无需清空保险箱，已存入的加密文件 100% 保留。"
+          >
+            忘密找回
+          </button>
+          <button
+            type="button"
+            class="vault-pill"
+            role="tab"
+            aria-selected="false"
+            data-preview-tab="settings"
+            data-src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-settings.png"
+            data-alt="悟鸣文件保险箱设置界面截图：切换 5 款保险箱外观、移入与取出策略以及机械音效开关"
+            data-caption="设置中心：随时切换 5 款硬件外观样式，自由调整移入模式（移动/复制）、取出模式（原位/自选）及机械音效。"
+          >
+            外观与设置
+          </button>
+          <button
+            type="button"
+            class="vault-pill"
+            role="tab"
+            aria-selected="false"
+            data-preview-tab="bank"
+            data-src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-style-bank.png"
+            data-alt="悟鸣文件保险箱银行经典锁定主界面截图"
+            data-caption="锁定主界面：无多余静音按钮干扰观感，支持顶盖扬声器孔、快捷键 M 或系统托盘隐蔽静音。"
+          >
+            锁定主界面
+          </button>
+        </div>
+
+        <figure class="vault-preview-frame">
+          <button
+            type="button"
+            class="app-preview-trigger"
+            data-lightbox-trigger
+            aria-label="放大查看悟鸣文件保险箱界面截图"
+          >
+            <img
+              id="preview-main-img"
+              class="vault-preview-img"
+              src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-open-vault.png"
+              alt="悟鸣文件保险箱开柜状态截图：显示文件清单与原始路径，支持一键还原到原位置"
+              width="432"
+              height="590"
+              loading="eager"
+            />
+          </button>
+          <figcaption class="vault-preview-caption" id="preview-caption">
+            开柜仓内：每个文件与文件夹都记录存入时的原始位置，点击取出默认精准还原回原处（原目录被删除也会自动重建）。
+          </figcaption>
+        </figure>
+
+        <div class="grid preview-grid" aria-label="核心特性说明">
+          <div>
+            <h3>真实机械拨盘与声学反馈</h3>
+            <p>转盘拖动 1:1 实时跟手，松手瞬间确认锁定数字；内置纯 Web Audio 合成的齿轮棘轮、锁舌弹落与金属箱门声，静音入口隐蔽自然。</p>
+          </div>
+          <div>
+            <h3>移入即保护 · 取出回原位</h3>
+            <p>拖入文件默认先完成加密落盘与 <code>sync_all()</code> 校验，再移除原位置明文；开柜取出默认精准还原回原始目录，同名文件自动避让。</p>
+          </div>
+          <div>
+            <h3>纯本地零联网 · 忘密可找回</h3>
+            <p>所有密码学操作均在 Rust 本机离线完成，支持伪装夹层密码 <code>00-00-00</code>，并可通过自由自定义的恢复问答安全重设密码。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="workflow">
+        <p class="eyebrow">工作方式</p>
+        <h2>三步上锁，重要文件从不离本机。</h2>
+        <p class="sub">
+          不需要注册账号、不需要购买云盘空间，也没有任何文件上传动作——你的电脑本身就是最可靠的私密金库。
+        </p>
+
+        <div class="grid">
+          <div>
+            <span class="step-num">01</span>
+            <h3>设定密码与自定义恢复问答</h3>
+            <p>首次打开设置 3 组机械密码（00–99），并自由填写只有你自己知道的恢复问题与答案。答案经独立 <code>Argon2id</code> 密钥保护，忘记密码也能安全重置。</p>
+          </div>
+          <div>
+            <span class="step-num">02</span>
+            <h3>直接拖入文件或文件夹</h3>
+            <p>无论保险箱处于锁定还是打开状态，直接拖入即可加密。锁闭状态下通过 <code>X25519</code> 零知识投递（Night Drop），不输入密码也能安全存进柜内。</p>
+          </div>
+          <div>
+            <span class="step-num">03</span>
+            <h3>拨盘开柜，一键还原原位置</h3>
+            <p>顺时针、逆时针依次拨准 3 组密码，扳动把手打开厚重钢门。点击文件即可按原始路径精准还原，文件夹自动安全解压复原。</p>
+          </div>
+          <div>
+            <h3>5 款经典硬件外观</h3>
+            <p>不是简单换色，而是 5 套结构各异的箱体：银行经典、工业重装、博朗极简、古董黄铜、暗影赛博，在设置中随时切换。</p>
+          </div>
+          <div>
+            <h3>隐蔽的静音开关</h3>
+            <p>主界面不放刺眼的喇叭图标，想静音时可点击顶盖散热/扬声器孔、按 <code>M</code> 键、从系统托盘切换或在设置面板关闭。</p>
+          </div>
+          <div>
+            <h3>开源透明，代码可审计</h3>
+            <p>基于 Tauri 2 + Rust 构建，完整源码公开在 <a class="inline-link" href="https://github.com/chujianyun/wvault" target="_blank" rel="noopener noreferrer">GitHub</a>，零遥测、零云端接口，安全边界清晰可查。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="downloads" class="downloads-section">
+        <div class="downloads-head">
+          <img
+            class="downloads-logo"
+            src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-icon.png"
+            alt="悟鸣文件保险箱 Logo"
+            width="88"
+            height="88"
+          />
+          <h2>选你的系统，装好即用。</h2>
+          <p class="sub">
+            当前最新版本 <strong id="release-version" data-release="version">v0.2.2</strong>，发布日期
+            <span id="release-date" data-release="date">2026-12-22</span>。已自动识别当前设备，也可前往
+            <a class="inline-link" href="https://github.com/chujianyun/wvault/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 获取安装包。
+          </p>
+        </div>
+
+        <div class="download-grid" id="download-grid">
+          <!-- Populated dynamically from /api/releases or /releases.json -->
+        </div>
+      </section>
+
+      <section id="install-notes">
+        <p class="eyebrow">安装说明</p>
+        <h2>首次打开提示处理。</h2>
+        <p class="sub">当前安装包为个人开发未签名版本，首次运行按系统提示放行一次即可正常使用。</p>
+
+        <div class="grid notes-grid">
+          <div>
+            <h3>macOS 首次打开</h3>
+            <p>
+              若系统提示「无法验证开发者」或「已损坏，无法打开」，先将应用拖入「应用程序」目录，再在终端执行下面这行命令：
+            </p>
+            <div class="install">
+              <code>xattr -cr "/Applications/悟鸣文件保险箱.app"</code>
+              <button
+                type="button"
+                class="copy copy-btn"
+                data-copy='xattr -cr "/Applications/悟鸣文件保险箱.app"'
+              >
+                复制
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h3>Windows 首次安装</h3>
+            <p>
+              双击安装包后若触发 Windows SmartScreen 蓝色保护弹窗，点击「更多信息」，再选择「仍要运行」即可完成安装。
+            </p>
+            <p class="note-extra">
+              当前 Windows 安装包为 <strong>64 位 (x64)</strong> 版本，适用于主流 Intel / AMD 处理器电脑。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="faq-section">
+        <p class="eyebrow">常见问题与诚实边界</p>
+        <h2>先说清楚边界，<span>再决定是否需要它。</span></h2>
+        <p class="sub">
+          如果你需要跨多台设备实时云同步文件，或者把资料共享给团队在线协作，它不适合你；如果你只想把合同、证件照、私钥备份等私密文件安静安全地锁在自己电脑本地，它就是为你准备的。
+        </p>
+
+        <div class="faq-group">
+          <details class="faq-item" open>
+            <summary>文件真的完全不上传到云端吗？</summary>
+            <p>
+              完全不会。桌面客户端没有任何云端存储或遥测接口，密码派生（<code>Argon2id</code>）、文件加密与解密（<code>AES-256-GCM</code>）、锁闭投递（<code>X25519</code>）和恢复问答校验全部在本机 Rust 核心离线执行。
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>拖进去后原文件消失了，万一中途断电或出错怎么办？</summary>
+            <p>
+              移入过程严格遵循「先写加密文件 → 校验并执行 <code>sync_all()</code> 落盘 → 再更新索引 → 最后移除源文件」的顺序，任何一步失败都不会删除原文件。如果你更习惯保留原件，也可以在设置中将移入模式切换为「仅复制进保险箱」。
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>忘记机械密码怎么办？已存入的文件会丢失吗？</summary>
+            <p>
+              只要记得首次初始化时自定义的恢复问题答案，就能在「忘记密码」界面验证并重设新密码。恢复机制通过独立的 <code>Argon2id</code> KEK 包裹同一份数据加密密钥（DEK），重设密码后原有加密文件 100% 完好保留。但如果密码和恢复答案同时忘记，从密码学上无人能帮你解密。
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>怎么静音？为什么主界面上找不到声音开关？</summary>
+            <p>
+              为了保持保险箱面板的真实克制，主界面没有放显眼的静音图标。你可以通过以下任意方式快速静音或开启声音：点击保险箱顶盖扬声器孔、按下键盘 <code>M</code> 键、在系统托盘菜单切换，或进入右上角「设置」关闭机械音效。
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section id="more-tools">
+        <p class="eyebrow">更多工具</p>
+        <h2>悟鸣还做了这些，<span>也许你也用得上。</span></h2>
+        <p class="sub">三款日常效率与隐私工具，和保险箱一样，数据都留在你自己的电脑里。</p>
+
+        <div class="tool-grid three-col">
+          <a
+            class="tool-card"
+            href="https://redaction.wumingai.xyz/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img
+              class="tool-icon"
+              src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-tool-redaction.png"
+              alt=""
+              width="72"
+              height="72"
+            />
+            <div class="tool-body">
+              <h3>悟鸣文档脱敏专家</h3>
+              <p>本地识别姓名、手机号、身份证、金额等敏感信息并替换为占位符，交给 AI 处理完一键无损还原。</p>
+              <div class="tool-foot">
+                <span class="btn small">去看看脱敏专家</span>
+                <span class="tool-os">macOS · Windows</span>
+              </div>
+            </div>
+          </a>
+
+          <a
+            class="tool-card"
+            href="https://relay.wumingai.xyz/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img
+              class="tool-icon"
+              src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-tool-relay.png"
+              alt=""
+              width="72"
+              height="72"
+            />
+            <div class="tool-body">
+              <h3>WeChatRelay 微信转发</h3>
+              <p>在微信里多选聊天合并转发，自动整理成 Markdown 写入剪贴板，切到任意 AI 直接粘贴并支持本机脱敏。</p>
+              <div class="tool-foot">
+                <span class="btn small">去看看 WeChatRelay</span>
+                <span class="tool-os">macOS · Windows</span>
+              </div>
+            </div>
+          </a>
+
+          <a
+            class="tool-card"
+            href="https://paste.wumingai.xyz/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img
+              class="tool-icon"
+              src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-tool-wpaste.png"
+              alt=""
+              width="72"
+              height="72"
+            />
+            <div class="tool-body">
+              <h3>WPaste 剪贴板</h3>
+              <p>复制过的文字、链接、图片和文件都能找回来。按下 ⌘⇧V 打开历史，选中就能粘贴，还支持微信转发导入。</p>
+              <div class="tool-foot">
+                <span class="btn small">去看看 WPaste</span>
+                <span class="tool-os">macOS 15 及以上</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <section id="contact" class="contact-section">
+        <p class="eyebrow">交流与反馈</p>
+        <h2>联系我，或在 GitHub 上一起完善它。</h2>
+        <p class="sub">
+          使用中遇到任何问题、有新的保险箱外观或功能创意，欢迎扫码直接联系我，也可以到 GitHub 提 Issue 或 Star 支持。
+        </p>
+
+        <div class="contact-grid">
+          <div class="contact-card">
+            <span class="contact-tag">微信交流</span>
+            <div class="contact-qr-frame">
+              <img
+                class="contact-qr-img"
+                src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-wechat-qr.jpg"
+                alt="个人微信二维码"
+                width="192"
+                height="192"
+              />
+            </div>
+            <h3>扫码加微信交流</h3>
+            <p>反馈使用体验、提出外观建议，或交流本地隐私保护场景。</p>
+          </div>
+
+          <div class="contact-card">
+            <span class="contact-tag">微信公众号</span>
+            <div class="contact-qr-frame">
+              <img
+                class="contact-qr-img"
+                src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-official-qr.jpg"
+                alt="微信公众号二维码"
+                width="192"
+                height="192"
+              />
+            </div>
+            <h3>关注我的公众号</h3>
+            <p>获取最新 AI 工具更新、版本动态与实战经验分享。</p>
+          </div>
+
+          <div class="contact-card contact-github-card">
+            <span class="contact-tag">开源仓库</span>
+            <div class="gh-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  clip-rule="evenodd"
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+                />
+              </svg>
+            </div>
+            <h3>chujianyun/wvault</h3>
+            <p>查看完整源码、提交 Bug 报告或功能需求，也欢迎点个 Star 支持持续迭代。</p>
+            <div class="gh-actions">
+              <a
+                class="btn small"
+                href="https://github.com/chujianyun/wvault"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                访问 GitHub 仓库 →
+              </a>
+              <a
+                class="btn small ghost"
+                href="https://github.com/chujianyun/wvault/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                提交 Issue
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div
+      class="contact-modal-backdrop"
+      id="contact-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="contact-modal-title"
+      hidden
+    >
+      <div class="contact-modal">
+        <div class="contact-modal-header">
+          <h3 id="contact-modal-title">联系我</h3>
+          <button
+            type="button"
+            class="contact-modal-close"
+            id="contact-modal-close"
+            aria-label="关闭联系我弹窗"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="contact-modal-body">
+          <p class="contact-modal-intro">
+            欢迎扫码添加微信交流使用体验与建议，关注公众号获取更新，或在 GitHub 提交反馈。
+          </p>
+          <div class="contact-modal-grid">
+            <div class="contact-card">
+              <span class="contact-tag">微信交流</span>
+              <div class="contact-qr-frame">
+                <img
+                  class="contact-qr-img"
+                  src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-wechat-qr.jpg"
+                  alt="个人微信二维码"
+                  width="176"
+                  height="176"
+                />
+              </div>
+              <h4>扫码加微信交流</h4>
+              <p>反馈使用体验、提出建议，或探讨本地文件加密场景</p>
+            </div>
+
+            <div class="contact-card">
+              <span class="contact-tag">微信公众号</span>
+              <div class="contact-qr-frame">
+                <img
+                  class="contact-qr-img"
+                  src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-official-qr.jpg"
+                  alt="微信公众号二维码"
+                  width="176"
+                  height="176"
+                />
+              </div>
+              <h4>关注我的公众号</h4>
+              <p>获取最新 AI 资讯、工具和实战经验</p>
+            </div>
+          </div>
+          <div class="contact-modal-foot">
+            <a
+              class="btn small ghost"
+              href="https://github.com/chujianyun/wvault"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub · chujianyun/wvault →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="lightbox-backdrop"
+      id="preview-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="软件界面高清大图"
+      hidden
+    >
+      <div class="lightbox-inner">
+        <button
+          type="button"
+          class="lightbox-close"
+          id="preview-lightbox-close"
+          aria-label="关闭大图预览"
+        >
+          ✕
+        </button>
+        <img
+          class="lightbox-img"
+          src="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault-style-bank.png"
+          alt="悟鸣文件保险箱高清截图"
+        />
+      </div>
+    </div>
+
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <a href="/docs/">使用文档</a>
+          <a href="/releases/">版本发布</a>
+          <a href="#downloads">下载客户端</a>
+          <a href="#contact">联系我</a>
+          <a href="https://github.com/chujianyun/wvault" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/chujianyun/wvault/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+          <a href="https://redaction.wumingai.xyz/" target="_blank" rel="noopener noreferrer">悟鸣文档脱敏专家</a>
+          <a href="https://relay.wumingai.xyz/" target="_blank" rel="noopener noreferrer">WeChatRelay</a>
+          <a href="https://paste.wumingai.xyz/" target="_blank" rel="noopener noreferrer">WPaste</a>
+        </div>
+        <div class="legal">
+          <span>悟鸣文件保险箱</span>
+          <span>纯离线加密，文件只留在你自己的电脑里</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js?v=20261222-1" defer></script>
+  </body>
+</html>
