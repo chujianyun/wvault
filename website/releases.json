@@ -1,29 +1,51 @@
 {
-  "version": "0.2.2",
+  "version": "0.2.3",
   "releasedAt": "2026-12-22",
-  "releaseUrl": "https://vault.wumingai.xyz/releases/#v0.2.2",
+  "releaseUrl": "https://vault.wumingai.xyz/releases/#v0.2.3",
   "artifacts": [
     {
       "id": "macos-arm64",
       "label": "macOS (Apple Silicon)",
       "subtitle": "适用于 M1 / M2 / M3 / M4 芯片 Mac",
       "format": "DMG",
-      "filename": "wvault_0.2.2_macos-arm64.dmg",
-      "url": "https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.2_macos-arm64.dmg",
-      "sizeBytes": 4177764,
-      "sizeText": "3.98 MB",
-      "sha256": "ea8cfb7156f03696c113baa0ff9082b480191dd1b4ba21c7de053465b545e603"
+      "filename": "wvault_0.2.3_macos-arm64.dmg",
+      "url": "https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.3_macos-arm64.dmg",
+      "sizeBytes": 4201026,
+      "sizeText": "4.01 MB",
+      "sha256": "32115bcf1ff51feabec31af3bc9754c6edb8d65c467d3e0eb56b00169da32ae3"
+    },
+    {
+      "id": "macos-x64",
+      "label": "macOS (Intel 芯片)",
+      "subtitle": "适用于 Intel 处理器 Mac",
+      "format": "DMG",
+      "filename": "wvault_0.2.3_macos-x64.dmg",
+      "url": "https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.3_macos-x64.dmg",
+      "sizeBytes": 4274859,
+      "sizeText": "4.08 MB",
+      "sha256": "924c0becda0531bed7df06591731a08828d67d00de1de72f8a764fde26d11949"
     },
     {
       "id": "windows-x64",
-      "label": "Windows 64 位 (x64)",
-      "subtitle": "适用于主流 Intel / AMD 处理器 PC",
+      "label": "Windows 64 位 (EXE 推荐)",
+      "subtitle": "适用于主流 Intel / AMD 处理器 PC（NSIS 简体中文）",
       "format": "EXE 安装包",
-      "filename": "wvault_0.2.2_windows-x64-setup.exe",
-      "url": "https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.2_windows-x64-setup.exe",
-      "sizeBytes": 2462944,
-      "sizeText": "2.35 MB",
-      "sha256": "38077cd377b0a6dcb59d39469a787b0ff7998eaea5a5786114b3b4773515c716"
+      "filename": "wvault_0.2.3_windows-x64-setup.exe",
+      "url": "https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.3_windows-x64-setup.exe",
+      "sizeBytes": 2495872,
+      "sizeText": "2.38 MB",
+      "sha256": "6e873e11699d0a141f0f5616b8a56babf688181631e1ed6ba9522ea0a411d178"
+    },
+    {
+      "id": "windows-x64-msi",
+      "label": "Windows 64 位 (MSI)",
+      "subtitle": "适用于标准 Windows Installer 部署（WiX 简体中文）",
+      "format": "MSI 安装包",
+      "filename": "wvault_0.2.3_windows-x64.msi",
+      "url": "https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.3_windows-x64.msi",
+      "sizeBytes": 3620864,
+      "sizeText": "3.45 MB",
+      "sha256": "ee5e2113cf1f53de082b9fe26984f3ea8692682859440daaf1be40caaed9ad2c"
     }
   ]
 }

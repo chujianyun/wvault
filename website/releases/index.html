@@ -126,7 +126,7 @@
 
         <a class="btn small ghost" href="https://training.wumingai.xyz" target="_blank" rel="noopener noreferrer">悟鸣官网</a>
         <a class="btn small dl" href="/#downloads">
-          下载 <span class="nav-ver" id="nav-version" data-release="version">v0.2.2</span>
+          下载 <span class="nav-ver" id="nav-version" data-release="version">v0.2.3</span>
         </a>
 
         <button
@@ -169,12 +169,81 @@
       </header>
 
       <div class="release-list">
+        <!-- v0.2.3 -->
+        <article class="release-entry is-latest" id="v0.2.3">
+          <div class="release-aside">
+            <div class="release-ver-row">
+              <a class="release-ver" href="#v0.2.3">v0.2.3</a>
+              <span class="release-badge">最新版</span>
+            </div>
+            <time class="release-date" datetime="2026-12-22">2026-12-22</time>
+            <a
+              class="release-gh-link"
+              href="https://github.com/chujianyun/wvault/releases/tag/v0.2.3"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub Release ↗
+            </a>
+          </div>
+
+          <div class="release-body">
+            <h2 class="release-title">新增 macOS Intel 安装包、修复 Windows 简体中文打包与官网体验升级</h2>
+            <p class="release-summary">
+              补齐 macOS Intel（x86_64）原生安装包与 Windows 64 位简体中文 MSI / EXE 双格式安装包，官网自动区分 Apple Silicon 与 Intel 芯片推荐对应下载，并同步上线双栏时间线版本发布页。
+            </p>
+
+            <div class="change-group">
+              <span class="change-label">新增支持与问题修复</span>
+              <ul class="change-list">
+                <li><strong>macOS 全架构正式支持</strong>：新增 <code>macOS (Intel 芯片)</code> 原生 DMG 安装包，与 <code>Apple Silicon (M1–M4)</code> 并行发布，官网下载区自动识别芯片架构推荐对应版本。</li>
+                <li><strong>Windows 简体中文双格式安装包</strong>：配置 WiX <code>zh-CN</code> 与 NSIS <code>SimpChinese</code> 本地化参数，修复中文应用名打包报错，同步提供 <code>EXE</code>（推荐）与 <code>MSI</code> 两种 64 位安装包。</li>
+                <li><strong>版本发布页样式升级</strong>：官网版本发布页升级为双栏时间线卡片布局并完整适配浅色/深色主题。</li>
+              </ul>
+            </div>
+
+            <div class="release-downloads" id="latest-release-downloads">
+              <a
+                class="release-dl-chip"
+                data-release-link="macos-arm64"
+                href="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.3_macos-arm64.dmg"
+                download="wvault_0.2.3_macos-arm64.dmg"
+              >
+                macOS (Apple Silicon) <span>4.01 MB</span>
+              </a>
+              <a
+                class="release-dl-chip"
+                data-release-link="macos-x64"
+                href="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.3_macos-x64.dmg"
+                download="wvault_0.2.3_macos-x64.dmg"
+              >
+                macOS (Intel 芯片) <span>4.08 MB</span>
+              </a>
+              <a
+                class="release-dl-chip"
+                data-release-link="windows-x64"
+                href="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.3_windows-x64-setup.exe"
+                download="wvault_0.2.3_windows-x64-setup.exe"
+              >
+                Windows 64 位 (EXE 推荐) <span>2.38 MB</span>
+              </a>
+              <a
+                class="release-dl-chip"
+                data-release-link="windows-x64-msi"
+                href="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.3_windows-x64.msi"
+                download="wvault_0.2.3_windows-x64.msi"
+              >
+                Windows 64 位 (MSI) <span>3.45 MB</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
         <!-- v0.2.2 -->
-        <article class="release-entry is-latest" id="v0.2.2">
+        <article class="release-entry" id="v0.2.2">
           <div class="release-aside">
             <div class="release-ver-row">
               <a class="release-ver" href="#v0.2.2">v0.2.2</a>
-              <span class="release-badge">最新版</span>
             </div>
             <time class="release-date" datetime="2026-12-22">2026-12-22</time>
             <a
@@ -201,10 +270,9 @@
               </ul>
             </div>
 
-            <div class="release-downloads" id="latest-release-downloads">
+            <div class="release-downloads">
               <a
                 class="release-dl-chip"
-                data-release-link="macos-arm64"
                 href="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.2_macos-arm64.dmg"
                 download="wvault_0.2.2_macos-arm64.dmg"
               >
@@ -212,7 +280,6 @@
               </a>
               <a
                 class="release-dl-chip"
-                data-release-link="windows-x64"
                 href="https://mingmingruyue-hz.oss-cn-hangzhou.aliyuncs.com/2025/wvault_0.2.2_windows-x64-setup.exe"
                 download="wvault_0.2.2_windows-x64-setup.exe"
               >
