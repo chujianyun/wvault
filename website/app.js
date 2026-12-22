@@ -99,13 +99,39 @@
     });
   });
 
-  // Platform detection
+  // Platform detection (distinguishes Windows x64, macOS Apple Silicon, and macOS Intel)
   async function detectRecommendedPlatform() {
     const ua = navigator.userAgent || "";
     const platform = (navigator.platform || "").toLowerCase();
+
+    let archHint = "";
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      try {
+        const vals = await navigator.userAgentData.getHighEntropyValues(["architecture", "platform"]);
+        archHint = (vals.architecture || "").toLowerCase();
+      } catch (_) {}
+    }
+
     if (/win/i.test(platform) || /windows/i.test(ua)) {
       return "windows-x64";
     }
+
+    if (/mac/i.test(platform) || /macintosh/i.test(ua)) {
+      if (archHint.includes("x86")) return "macos-x64";
+      if (archHint.includes("arm")) return "macos-arm64";
+      try {
+        const canvas = document.createElement("canvas");
+        const gl = canvas.getContext("webgl");
+        if (gl) {
+          const ext = gl.getExtension("WEBGL_debug_renderer_info");
+          const renderer = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "") : "";
+          if (/apple\s+m\d|apple\s+gpu/i.test(renderer)) return "macos-arm64";
+          if (/intel|amd|radeon|nvidia/i.test(renderer)) return "macos-x64";
+        }
+      } catch (_) {}
+      return "macos-arm64";
+    }
+
     return "macos-arm64";
   }
 

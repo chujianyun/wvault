@@ -3,7 +3,7 @@
 > 纯本地离线的机械密码文件保险箱桌面软件。把私密文件或文件夹直接拖进去，立即通过 Argon2id + AES-256-GCM 加密收柜并移出原位；拨动三组机械密码开柜后，默认一键精准还原回原始位置。
 
 - 官网：https://vault.wumingai.xyz/
-- 适用系统：macOS（Apple Silicon M1–M4）、Windows（x64）
+- 适用系统：macOS（Apple Silicon M1–M4 / Intel）、Windows（x64）
 - 核心加密：Argon2id 密钥派生、AES-256-GCM 认证加密、X25519 锁闭投递（Night Drop）
 - 价格：免费，源码公开
 - 隐私：全程纯离线本机运行，不上传任何文件、密码或恢复答案；支持伪装夹层密码 `00-00-00`

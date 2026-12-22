@@ -50,7 +50,7 @@ def render(html: str, manifest: dict) -> str:
     html = re.sub(r'("softwareVersion":\s*")[^"]*"', rf'\g<1>{version}"', html)
     primary = next((a["url"] for a in manifest["artifacts"] if a.get("url")), None)
     if primary:
-        html = re.sub(r'("downloadUrl":\s*")[^"]+\.(?:dmg|exe)"', rf'\g<1>{primary}"', html)
+        html = re.sub(r'("downloadUrl":\s*")[^"]+\.(?:dmg|exe|msi)"', rf'\g<1>{primary}"', html)
     return html
 
 
